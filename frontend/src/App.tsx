@@ -1132,26 +1132,28 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* FLOATING ACTION BUTTONS: SOS & TRACK */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5">
-        <button
-          onClick={() => {
-            playSpokenAudio("Emergency alert dispatched to community security control desk.");
-            alert("SOS Broadcast sent to community security and emergency contacts!");
-          }}
-          className="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex flex-col items-center justify-center shadow-lg shadow-red-600/40 cursor-pointer text-[10px] font-black transition-transform hover:scale-105"
-        >
-          <ShieldAlert size={16} />
-          SOS
-        </button>
-        <button
-          onClick={() => setActiveTab('map')}
-          className="w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex flex-col items-center justify-center shadow-lg shadow-amber-500/40 cursor-pointer text-[9px] font-bold transition-transform hover:scale-105"
-        >
-          <Radio size={16} />
-          TRACK
-        </button>
-      </div>
+      {/* FLOATING ACTION BUTTONS: SOS & TRACK (Citizen Portal only) */}
+      {activeTab === 'portal' && (
+        <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5">
+          <button
+            onClick={() => {
+              playSpokenAudio("Emergency alert dispatched to community security control desk.");
+              alert("SOS Broadcast sent to community security and emergency contacts!");
+            }}
+            className="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex flex-col items-center justify-center shadow-lg shadow-red-600/40 cursor-pointer text-[10px] font-black transition-transform hover:scale-105"
+          >
+            <ShieldAlert size={16} />
+            SOS
+          </button>
+          <button
+            onClick={() => setActiveTab('map')}
+            className="w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex flex-col items-center justify-center shadow-lg shadow-amber-500/40 cursor-pointer text-[9px] font-bold transition-transform hover:scale-105"
+          >
+            <Radio size={16} />
+            TRACK
+          </button>
+        </div>
+      )}
     </div>
   );
 };
