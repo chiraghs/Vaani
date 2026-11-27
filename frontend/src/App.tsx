@@ -9,6 +9,7 @@ import L from 'leaflet';
 import api from './services/api';
 import { Community, Grievance, VoiceTranscription } from './types';
 import SimulatorTab from './components/SimulatorTab';
+import AdminDashboard from './components/AdminDashboard';
 
 // Fix Leaflet marker icons
 const createCustomIcon = (category: string, urgency: string) => {
@@ -41,7 +42,7 @@ const MapController: React.FC<{ center: [number, number]; zoom?: number }> = ({ 
 
 export const App: React.FC = () => {
   // Navigation & View Mode
-  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver' | 'simulator'>('portal');
+  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver' | 'simulator' | 'admin'>('portal');
   const [communities, setCommunities] = useState<Community[]>([]);
   const [selectedCommunity, setSelectedCommunity] = useState<Community | null>(null);
   const [showCreateCommunity, setShowCreateCommunity] = useState(false);
@@ -446,6 +447,14 @@ export const App: React.FC = () => {
               }`}
             >
               📱 Mobile Simulator
+            </button>
+            <button
+              onClick={() => setActiveTab('admin')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'admin' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              ⚙️ Admin & Routing
             </button>
           </div>
         </div>
@@ -1027,6 +1036,18 @@ export const App: React.FC = () => {
             communities={communities}
             selectedCommunity={selectedCommunity}
             onGrievanceCreated={fetchGrievances}
+          />
+        )}
+
+        {/* ======================================================== */}
+        {/* VIEW 5: ADMIN & ROUTING CONFIG */}
+        {/* ======================================================== */}
+        {activeTab === 'admin' && (
+          <AdminDashboard
+            communities={communities}
+            selectedCommunity={selectedCommunity}
+            grievances={grievances}
+            onRefreshData={fetchGrievances}
           />
         )}
       </main>

@@ -16,6 +16,22 @@ class CommunityResponse(CommunityCreate):
     class Config:
         from_attributes = True
 
+class RoutingRuleCreate(BaseModel):
+    community_id: int
+    category: str
+    assigned_resolver: str
+    resolver_role: Optional[str] = "Technician"
+    resolver_phone: Optional[str] = "+91 9876543210"
+    escalation_contact: Optional[str] = "RWA President / Ward Councillor"
+    escalation_hours: Optional[int] = 24
+    is_active: Optional[bool] = True
+
+class RoutingRuleResponse(RoutingRuleCreate):
+    id: int
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
 class GrievanceCreate(BaseModel):
     community_id: int
     content: str
@@ -40,6 +56,8 @@ class GrievanceResponse(BaseModel):
     landmarks: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    assigned_resolver: Optional[str] = None
+    escalation_contact: Optional[str] = None
     citizen_phone: Optional[str] = None
     before_image_url: Optional[str] = None
     after_image_url: Optional[str] = None
@@ -69,3 +87,13 @@ class ResolverUpdateRequest(BaseModel):
     status: str
     resolver_note: Optional[str] = None
     after_image_url: Optional[str] = None
+
+class AdminLoginRequest(BaseModel):
+    username: str
+    password: str
+
+class AdminLoginResponse(BaseModel):
+    success: bool
+    role: str
+    name: str
+    token: str

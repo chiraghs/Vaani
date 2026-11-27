@@ -16,6 +16,24 @@ class Community(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     grievances = relationship("Grievance", back_populates="community", cascade="all, delete-orphan")
+    routing_rules = relationship("RoutingRule", back_populates="community", cascade="all, delete-orphan")
+
+
+class RoutingRule(Base):
+    __tablename__ = "routing_rules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    community_id = Column(Integer, ForeignKey("communities.id"), nullable=False)
+    category = Column(String(50), nullable=False) # Water, Electrical, Sanitation, Roads, Safety, Infrastructure
+    assigned_resolver = Column(String(100), nullable=False) # e.g. "Jal Board / Plumber Ramesh"
+    resolver_role = Column(String(50), default="Technician") # Technician, Contractor, Police, Council Officer
+    resolver_phone = Column(String(20), default="+91 9876543210")
+    escalation_contact = Column(String(100), default="RWA President / Ward Councillor") # Escalation Authority
+    escalation_hours = Column(Integer, default=24) # SLA hours before auto-escalation
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    community = relationship("Community", back_populates="routing_rules")
 
 
 class Grievance(Base):
@@ -39,6 +57,10 @@ class Grievance(Base):
     # Location
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
+    
+    # Routing execution
+    assigned_resolver = Column(String(100), nullable=True)
+    escalation_contact = Column(String(100), nullable=True)
     
     # User & Proofs
     citizen_phone = Column(String(20), nullable=True)

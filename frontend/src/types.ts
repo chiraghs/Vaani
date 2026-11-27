@@ -25,6 +25,8 @@ export interface Grievance {
   before_image_url?: string;
   after_image_url?: string;
   resolver_note?: string;
+  assigned_resolver?: string;
+  escalation_contact?: string;
   status: 'Reported' | 'In Progress' | 'Resolved' | 'Escalated';
   upvotes_count: number;
   created_at: string;

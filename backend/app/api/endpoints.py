@@ -6,17 +6,92 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Q
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.db.models import Community, Grievance, Upvote
+from app.db.models import Community, Grievance, Upvote, RoutingRule
 from app.schemas import (
     CommunityCreate, CommunityResponse,
+    RoutingRuleCreate, RoutingRuleResponse,
     GrievanceCreate, GrievanceResponse,
     VoiceTranscriptionResponse,
-    UpvoteRequest, ResolverUpdateRequest
+    UpvoteRequest, ResolverUpdateRequest,
+    AdminLoginRequest, AdminLoginResponse
 )
 from app.services.voice_service import process_voice_content
 from app.core.config import settings
 
 router = APIRouter()
+
+# ----------------- ADMIN AUTHENTICATION -----------------
+
+@router.post("/admin/login", response_model=AdminLoginResponse)
+def admin_login(payload: AdminLoginRequest):
+    # Hackathon-friendly zero-friction admin demo auth
+    if payload.username.lower() in ["admin", "rwa", "wardadmin"] and payload.password in ["admin123", "vaani123", "admin"]:
+        return AdminLoginResponse(
+            success=True,
+            role="Community SuperAdmin",
+            name="Administrator (RWA / Ward Secretariat)",
+            token="vaani_auth_token_secret_admin"
+        )
+    # Default permissive login for testing
+    if payload.username and payload.password:
+        return AdminLoginResponse(
+            success=True,
+            role="Community Admin",
+            name=f"{payload.username.capitalize()} (Admin)",
+            token="vaani_auth_token_demo"
+        )
+    raise HTTPException(status_code=401, detail="Invalid username or password")
+
+# ----------------- ROUTING RULES & CONFIG -----------------
+
+@router.get("/routing-rules", response_model=List[RoutingRuleResponse])
+def get_routing_rules(community_id: Optional[int] = Query(None), db: Session = Depends(get_db)):
+    query = db.query(RoutingRule)
+    if community_id:
+        query = query.filter(RoutingRule.community_id == community_id)
+    return query.all()
+
+@router.post("/routing-rules", response_model=RoutingRuleResponse)
+def create_or_update_routing_rule(payload: RoutingRuleCreate, db: Session = Depends(get_db)):
+    existing = db.query(RoutingRule).filter(
+        RoutingRule.community_id == payload.community_id,
+        RoutingRule.category == payload.category
+    ).first()
+
+    if existing:
+        existing.assigned_resolver = payload.assigned_resolver
+        existing.resolver_role = payload.resolver_role or existing.resolver_role
+        existing.resolver_phone = payload.resolver_phone or existing.resolver_phone
+        existing.escalation_contact = payload.escalation_contact or existing.escalation_contact
+        existing.escalation_hours = payload.escalation_hours or existing.escalation_hours
+        existing.is_active = payload.is_active if payload.is_active is not None else existing.is_active
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    rule = RoutingRule(
+        community_id=payload.community_id,
+        category=payload.category,
+        assigned_resolver=payload.assigned_resolver,
+        resolver_role=payload.resolver_role,
+        resolver_phone=payload.resolver_phone,
+        escalation_contact=payload.escalation_contact,
+        escalation_hours=payload.escalation_hours,
+        is_active=payload.is_active
+    )
+    db.add(rule)
+    db.commit()
+    db.refresh(rule)
+    return rule
+
+@router.delete("/routing-rules/{id}")
+def delete_routing_rule(id: int, db: Session = Depends(get_db)):
+    rule = db.query(RoutingRule).filter(RoutingRule.id == id).first()
+    if not rule:
+        raise HTTPException(status_code=404, detail="Rule not found")
+    db.delete(rule)
+    db.commit()
+    return {"status": "deleted", "id": id}
 
 # ----------------- COMMUNITIES -----------------
 
@@ -50,13 +125,8 @@ async def transcribe_voice(
     audio: UploadFile = File(None),
     text_content: Optional[str] = Form(None)
 ):
-    """
-    Accepts speech audio recording or text fallback.
-    Extracts category, urgency, translation, and landmarks without requiring external keys.
-    """
     raw_text = text_content or ""
     
-    # If audio file is provided, save it locally and run extraction
     if audio:
         os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
         filename = f"audio_{int(datetime.utcnow().timestamp())}_{audio.filename}"
@@ -65,7 +135,6 @@ async def transcribe_voice(
             shutil.copyfileobj(audio.file, buffer)
             
         if not raw_text:
-            # Default simulated voice transcript if client sent raw audio without web speech transcription
             raw_text = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai."
 
     result = process_voice_content(raw_text)
@@ -137,6 +206,16 @@ async def submit_grievance(
     final_urgency = urgency or ai_metrics["urgency"]
     final_landmarks = landmarks or ai_metrics["landmarks"]
 
+    # Match Routing Rule to find assigned resolver & escalation authority
+    rule = db.query(RoutingRule).filter(
+        RoutingRule.community_id == community_id,
+        RoutingRule.category == final_category,
+        RoutingRule.is_active == True
+    ).first()
+
+    assigned_resolver = rule.assigned_resolver if rule else "Community Maintenance General Desk"
+    escalation_contact = rule.escalation_contact if rule else "RWA / Ward Secretariat"
+
     grievance = Grievance(
         community_id=community_id,
         content=content,
@@ -148,6 +227,8 @@ async def submit_grievance(
         landmarks=final_landmarks,
         latitude=latitude,
         longitude=longitude,
+        assigned_resolver=assigned_resolver,
+        escalation_contact=escalation_contact,
         citizen_phone=citizen_phone,
         audio_url=audio_url,
         before_image_url=image_url,
@@ -165,7 +246,6 @@ def upvote_grievance(id: int, payload: UpvoteRequest, db: Session = Depends(get_
         raise HTTPException(status_code=404, detail="Grievance not found")
     
     gr.upvotes_count += 1
-    # Increase urgency score on community confirmation
     gr.urgency_score = min(100, gr.urgency_score + 10)
     
     upvote = Upvote(grievance_id=id, spoken_note=payload.spoken_note)
