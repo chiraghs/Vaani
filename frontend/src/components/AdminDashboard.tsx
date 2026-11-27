@@ -455,10 +455,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={(e) => setFormCategory(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  <option value="Water">Water & Plumbing</option>
-                  <option value="Electrical">Electrical & Streetlights</option>
-                  <option value="Sanitation">Sanitation & Garbage</option>
                   <option value="Roads">Roads & Potholes</option>
+                  <option value="Waste">Waste & Sanitation</option>
+                  <option value="Water">Water Supply & Sewerage</option>
+                  <option value="Streetlights">Streetlights & Lighting</option>
+                  <option value="Footpath">Footpath & Sidewalks</option>
+                  <option value="Stray Animals">Stray Dogs & Animal Control</option>
                   <option value="Safety">Safety & Security</option>
                 </select>
               </div>

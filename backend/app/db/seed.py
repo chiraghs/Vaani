@@ -7,29 +7,27 @@ def seed_default_data():
     db = SessionLocal()
     try:
         if db.query(Community).count() > 0:
-            # Check if routing rules are seeded
-            if db.query(RoutingRule).count() == 0:
-                c1 = db.query(Community).filter(Community.slug == "greenwood-rwa").first()
-                if c1:
-                    seed_routing_rules(db, c1.id)
+            c1 = db.query(Community).filter(Community.slug == "city-ward-14").first()
+            if c1 and db.query(RoutingRule).filter(RoutingRule.community_id == c1.id).count() == 0:
+                seed_routing_rules(db, c1.id)
             return
 
-        # 1. Create Default Communities
+        # 1. Create Default Communities with Public Infrastructure / Municipal Ward as Prime
         c1 = Community(
+            slug="city-ward-14",
+            name="City Municipal Ward 14 (Public Infrastructure)",
+            category="City Municipal Ward",
+            latitude=12.9784,
+            longitude=77.6408,
+            radius_meters=3500
+        )
+        c2 = Community(
             slug="greenwood-rwa",
             name="Greenwood Heights RWA",
             category="Apartment RWA",
             latitude=12.9716,
             longitude=77.5946,
             radius_meters=1500
-        )
-        c2 = Community(
-            slug="indiranagar-ward-14",
-            name="Indiranagar Ward 14",
-            category="City Ward",
-            latitude=12.9784,
-            longitude=77.6408,
-            radius_meters=3000
         )
         c3 = Community(
             slug="iit-campus-zone",
@@ -45,92 +43,130 @@ def seed_default_data():
         db.refresh(c2)
         db.refresh(c3)
 
-        # 2. Seed Routing Rules for Greenwood RWA
+        # 2. Seed Routing Rules for City Municipal Ward 14
         seed_routing_rules(db, c1.id)
 
-        # 3. Preload Realistic Grievances with Before/After proofs
+        # 3. Preload Realistic Civic Grievances (Roads, Waste, Water, Streetlights, Footpath, Dogs)
         g1 = Grievance(
             community_id=c1.id,
-            content="Tower B basement water main leak ho gaya hai, parking me pani bhar raha hai.",
+            content="100 Feet Road junction pe bohot gehra pothole hai, do bike girte girte bachi hain aur traffic jam ho raha hai.",
             spoken_language="Hinglish",
-            translated_content="[Translated]: Water main leak in Tower B basement, flooding parking area.",
-            category="Water",
+            translated_content="[Translated]: Deep dangerous pothole on 100 Feet Road junction, causing two-wheelers to slip and heavy traffic.",
+            category="Roads",
             urgency="Critical",
-            urgency_score=90,
-            landmarks="Tower B Basement Parking",
-            latitude=12.9720,
-            longitude=77.5950,
-            assigned_resolver="Jal Seva Plumbing Team / Ramesh K",
-            escalation_contact="RWA Estate Manager (+91 9988001122)",
-            citizen_phone="9876543210",
-            before_image_url="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=600&q=80",
-            status="In Progress",
-            upvotes_count=8
+            urgency_score=95,
+            landmarks="100 Feet Road Metro Pillar 42",
+            latitude=12.9790,
+            longitude=77.6415,
+            assigned_resolver="PWD Road Infrastructure Division / Contractor Verma",
+            escalation_contact="Assistant Executive Engineer (AEE) PWD (+91 9822334455)",
+            citizen_phone="9988776655",
+            before_image_url="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80",
+            status="Reported",
+            upvotes_count=24
         )
 
         g2 = Grievance(
             community_id=c1.id,
-            content="Gate number 2 ke paas street light connection spark ho raha hai raat me.",
+            content="Main Ring Road bus stop aur underpass ke paas saari street lights band hain, raat ko pura andhera rehta hai aur safe nahi hai.",
             spoken_language="Hinglish",
-            translated_content="[Translated]: Streetlight connection near Gate 2 is sparking at night.",
-            category="Electrical",
+            translated_content="[Translated]: All streetlights on Ring Road bus stop and underpass are out, causing pitch darkness and safety hazard.",
+            category="Streetlights",
             urgency="High",
-            urgency_score=80,
-            landmarks="Near Gate Number 2 Security Post",
-            latitude=12.9712,
-            longitude=77.5941,
-            assigned_resolver="Power Grid / Wireman Suresh",
-            escalation_contact="Chief Electrical Inspector",
+            urgency_score=85,
+            landmarks="Ring Road Bus Stop Pole #18",
+            latitude=12.9772,
+            longitude=77.6385,
+            assigned_resolver="City Electrical Inspectorate / Wireman Suresh",
+            escalation_contact="Executive Engineer Electrical (+91 9845054321)",
             citizen_phone="9811223344",
             before_image_url="https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=600&q=80",
             after_image_url="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80",
-            resolver_note="Electrician replaced damaged insulation sleeve and tested load. Safe now.",
+            resolver_note="Replaced 6 burnt LED luminaires, restored junction box feeder, and confirmed illumination levels.",
             status="Resolved",
-            upvotes_count=14,
+            upvotes_count=18,
             resolved_at=datetime.utcnow()
         )
 
         g3 = Grievance(
-            community_id=c2.id,
-            content="Main 100ft road pe bada pothole ban gaya hai, barish me dikh nahi raha.",
+            community_id=c1.id,
+            content="Vegetable market corner ke paas municipal waste dump 4 din se overflowing hai, sadak pe kachra faila hai aur badboo aa rahi hai.",
             spoken_language="Hinglish",
-            translated_content="[Translated]: Dangerous large pothole formed on main 100ft road, hidden in rain.",
-            category="Roads",
-            urgency="Critical",
-            urgency_score=95,
-            landmarks="Opposite Metro Pillar 42",
-            latitude=12.9790,
-            longitude=77.6415,
-            assigned_resolver="PWD Roads Division / Contractor Verma",
-            escalation_contact="Ward 14 Councillor Desk",
-            citizen_phone="9988776655",
-            before_image_url="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80",
-            status="Reported",
-            upvotes_count=21
-        )
-
-        g4 = Grievance(
-            community_id=c2.id,
-            content="Community dustbins overflowing since 3 days near vegetable market corner.",
-            spoken_language="English",
-            translated_content="Community dustbins overflowing since 3 days near vegetable market corner.",
-            category="Sanitation",
-            urgency="Medium",
-            urgency_score=60,
+            translated_content="[Translated]: Municipal waste dump overflowing for 4 days near vegetable market corner, foul smell and rotting garbage.",
+            category="Waste",
+            urgency="High",
+            urgency_score=80,
             landmarks="Market Corner Junction",
             latitude=12.9778,
             longitude=77.6395,
-            assigned_resolver="Solid Waste Health Inspector",
-            escalation_contact="Zonal Commissioner",
+            assigned_resolver="Solid Waste Management (SWM) / Health Inspector Mohan",
+            escalation_contact="Chief Health Officer (CHO) Municipal Corp (+91 9811002233)",
             citizen_phone="9744332211",
             before_image_url="https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=600&q=80",
             status="In Progress",
-            upvotes_count=5
+            upvotes_count=11
         )
 
-        db.add_all([g1, g2, g3, g4])
+        g4 = Grievance(
+            community_id=c1.id,
+            content="Main underground drinking water pipeline leak ho gayi hai, 5th Main road pe lakho liter paani beh raha hai aur supply band hai.",
+            spoken_language="Hinglish",
+            translated_content="[Translated]: Major drinking water pipeline leak flooding 5th Main Road, municipal supply disrupted to surrounding homes.",
+            category="Water",
+            urgency="Critical",
+            urgency_score=92,
+            landmarks="5th Main Road Pipeline Valve",
+            latitude=12.9798,
+            longitude=77.6425,
+            assigned_resolver="Municipal Water Supply & Sewerage Board / Engineer Ramesh",
+            escalation_contact="Executive Engineer Water Supply (+91 9845012345)",
+            citizen_phone="9876543210",
+            before_image_url="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=600&q=80",
+            status="In Progress",
+            upvotes_count=15
+        )
+
+        g5 = Grievance(
+            community_id=c1.id,
+            content="Govt Model School ke samne footpath poora toota hua hai, pedestrian aur school bachon ko heavy road traffic pe chalna pad raha hai.",
+            spoken_language="Hinglish",
+            translated_content="[Translated]: Footpath completely broken and missing opposite Govt Model School, forcing children and pedestrians into oncoming traffic.",
+            category="Footpath",
+            urgency="High",
+            urgency_score=78,
+            landmarks="Opposite Govt Model School",
+            latitude=12.9765,
+            longitude=77.6432,
+            assigned_resolver="Pedestrian Infrastructure Cell / Contractor Sharma",
+            escalation_contact="Ward Infrastructure Committee (+91 9833445566)",
+            citizen_phone="9988112233",
+            before_image_url="https://images.unsplash.com/photo-1578991624414-276ef23a534f?auto=format&fit=crop&w=600&q=80",
+            status="Reported",
+            upvotes_count=19
+        )
+
+        g6 = Grievance(
+            community_id=c1.id,
+            content="Metro station Gate 2 aur public park ke paas 8-10 street dogs ka aggressive pack hai, aane jaane walon aur delivery boys ko chase kar rahe hain.",
+            spoken_language="Hinglish",
+            translated_content="[Translated]: Aggressive pack of 8-10 stray dogs near Metro Station Gate 2 and park, chasing commuters and two-wheeler delivery riders.",
+            category="Stray Animals",
+            urgency="High",
+            urgency_score=88,
+            landmarks="Metro Station Gate 2 Park Exit",
+            latitude=12.9810,
+            longitude=77.6380,
+            assigned_resolver="Municipal Animal Control & Rabies Squad / Dr. Khan",
+            escalation_contact="Chief Veterinary Officer (+91 9900112233)",
+            citizen_phone="9911223344",
+            before_image_url="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80",
+            status="In Progress",
+            upvotes_count=32
+        )
+
+        db.add_all([g1, g2, g3, g4, g5, g6])
         db.commit()
-        print("[Vaani Seed] Successfully initialized demo communities, routing rules & grievances.")
+        print("[Vaani Seed] Successfully initialized Public Infrastructure & Civic Services demo data.")
     except Exception as e:
         print(f"[Vaani Seed] Error seeding data: {e}")
         db.rollback()
@@ -141,52 +177,62 @@ def seed_routing_rules(db, community_id: int):
     rules = [
         RoutingRule(
             community_id=community_id,
-            category="Water",
-            assigned_resolver="Jal Seva / Plumber Ramesh",
-            resolver_role="Plumbing Technician",
-            resolver_phone="+91 9845012345",
-            escalation_contact="RWA Estate Manager / Ward Water Engineer",
-            escalation_hours=12,
-            is_active=True
-        ),
-        RoutingRule(
-            community_id=community_id,
-            category="Electrical",
-            assigned_resolver="Power Grid / Wireman Suresh",
-            resolver_role="Electrician",
-            resolver_phone="+91 9845054321",
-            escalation_contact="Chief Electrical Officer",
-            escalation_hours=8,
-            is_active=True
-        ),
-        RoutingRule(
-            community_id=community_id,
-            category="Sanitation",
-            assigned_resolver="CleanCare Sanitation / Supervisor Mohan",
-            resolver_role="Waste Management Supervisor",
-            resolver_phone="+91 9811002233",
-            escalation_contact="Health Inspector / RWA Secretary",
+            category="Roads",
+            assigned_resolver="PWD Road Infrastructure Division / Contractor Verma",
+            resolver_role="Civil Highway Contractor",
+            resolver_phone="+91 9822334455",
+            escalation_contact="Assistant Executive Engineer (AEE) PWD",
             escalation_hours=24,
             is_active=True
         ),
         RoutingRule(
             community_id=community_id,
-            category="Roads",
-            assigned_resolver="Infrastructure Civil Crew / Contractor Verma",
-            resolver_role="Civil Works Contractor",
-            resolver_phone="+91 9822334455",
-            escalation_contact="Ward Road Safety Committee",
-            escalation_hours=48,
+            category="Waste",
+            assigned_resolver="Solid Waste Management (SWM) / Health Inspector Mohan",
+            resolver_role="Waste Management Supervisor",
+            resolver_phone="+91 9811002233",
+            escalation_contact="Chief Health Officer (CHO) Municipal Corp",
+            escalation_hours=12,
             is_active=True
         ),
         RoutingRule(
             community_id=community_id,
-            category="Safety",
-            assigned_resolver="Community Security Desk / Inspector Khan",
-            resolver_role="Security Chief",
+            category="Water",
+            assigned_resolver="Municipal Water Supply & Sewerage Board / Engineer Ramesh",
+            resolver_role="Water Works Engineer",
+            resolver_phone="+91 9845012345",
+            escalation_contact="Executive Engineer (Water Supply)",
+            escalation_hours=8,
+            is_active=True
+        ),
+        RoutingRule(
+            community_id=community_id,
+            category="Streetlights",
+            assigned_resolver="City Electrical Inspectorate / Wireman Suresh",
+            resolver_role="Municipal Electrician",
+            resolver_phone="+91 9845054321",
+            escalation_contact="Executive Engineer Electrical / Ward Nodal",
+            escalation_hours=12,
+            is_active=True
+        ),
+        RoutingRule(
+            community_id=community_id,
+            category="Footpath",
+            assigned_resolver="Pedestrian Infrastructure Cell / Contractor Sharma",
+            resolver_role="Sidewalk & Pavement Engineer",
+            resolver_phone="+91 9833445566",
+            escalation_contact="Ward Infrastructure Safety Committee",
+            escalation_hours=24,
+            is_active=True
+        ),
+        RoutingRule(
+            community_id=community_id,
+            category="Stray Animals",
+            assigned_resolver="Municipal Animal Control & Rabies Squad / Dr. Khan",
+            resolver_role="Veterinary Field Officer",
             resolver_phone="+91 9900112233",
-            escalation_contact="Local Police Station / RWA President",
-            escalation_hours=4,
+            escalation_contact="Chief Veterinary Officer BBMP",
+            escalation_hours=6,
             is_active=True
         ),
     ]

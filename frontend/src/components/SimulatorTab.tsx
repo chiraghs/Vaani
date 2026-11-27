@@ -419,6 +419,41 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
                       <span className="px-1.5 py-0.5 bg-red-100 text-red-800 rounded font-semibold">{mobAiResult.urgency}</span>
                     </div>
                   )}
+
+                  {/* Quick Civic Demo Presets */}
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {[
+                      { label: 'Pothole', text: '100ft road pe bohot gehra pothole hai, do bike girte bache.' },
+                      { label: 'Garbage', text: 'Vegetable market ke paas garbage dump 4 din se overflowing hai.' },
+                      { label: 'Water Leak', text: 'Drinking water pipeline burst ho gayi hai, sadak pe paani beh raha hai.' },
+                      { label: 'Streetlight', text: 'Ring Road bus stop ke paas saari street lights band hain.' },
+                      { label: 'Footpath', text: 'Govt School ke samne footpath toota hua hai, bache road pe chal rahe hain.' },
+                      { label: 'Dogs', text: 'Metro station Gate 2 ke paas 8-10 street dogs logo ko chase kar rahe hain.' },
+                    ].map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={async () => {
+                          setMobContent(item.text);
+                          setMobTranscribing(true);
+                          try {
+                            const fd = new FormData();
+                            fd.append('text_content', item.text);
+                            const res = await api.post<VoiceTranscription>('/transcribe', fd);
+                            setMobAiResult(res.data);
+                            playSimAudio(`${res.data.category} problem recorded. Routing to ${res.data.category} team.`);
+                          } catch (e) {
+                            console.warn(e);
+                          } finally {
+                            setMobTranscribing(false);
+                          }
+                        }}
+                        className="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded text-[9px] font-medium border border-slate-200 transition-all cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">

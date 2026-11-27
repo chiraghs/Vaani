@@ -15,10 +15,13 @@ import AdminDashboard from './components/AdminDashboard';
 // Fix Leaflet marker icons
 const createCustomIcon = (category: string, urgency: string) => {
   let color = '#2563eb'; // blue for water
-  if (category === 'Electrical' || urgency === 'Critical') color = '#ef4444'; // red
-  else if (category === 'Sanitation') color = '#eab308'; // yellow
-  else if (category === 'Roads') color = '#f97316'; // orange
-  else if (category === 'Safety') color = '#a855f7'; // purple
+  if (category === 'Roads') color = '#ea580c'; // orange
+  else if (category === 'Waste' || category === 'Sanitation') color = '#ca8a04'; // yellow/amber
+  else if (category === 'Streetlights' || category === 'Electrical') color = '#eab308'; // bright yellow
+  else if (category === 'Footpath') color = '#0891b2'; // cyan/teal
+  else if (category === 'Stray Animals') color = '#dc2626'; // red
+  else if (category === 'Safety') color = '#9333ea'; // purple
+  else if (urgency === 'Critical') color = '#ef4444';
 
   return L.divIcon({
     className: 'custom-map-marker',
@@ -243,7 +246,7 @@ export const App: React.FC = () => {
     // Use Web Speech API if supported to get live transcription text
     let capturedText = issueDescription;
     if (!capturedText) {
-      capturedText = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai.";
+      capturedText = "100 Feet Road junction pe bohot gehra pothole hai aur streetlights band hain, raat me accident hone ka khatra hai.";
     }
     formData.append('text_content', capturedText);
 
@@ -265,7 +268,7 @@ export const App: React.FC = () => {
 
   const handleSimulatedVoice = () => {
     setIsTranscribing(true);
-    const sampleText = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai.";
+    const sampleText = "100 Feet Road junction pe bohot gehra pothole hai aur streetlights band hain, raat me accident hone ka khatra hai.";
     setTimeout(async () => {
       const formData = new FormData();
       formData.append('text_content', sampleText);
@@ -274,7 +277,7 @@ export const App: React.FC = () => {
         setTranscription(res.data);
         setIssueDescription(sampleText);
         setAiEngineStatus(res.data.ai_status);
-        playSpokenAudio("Tower C water leakage note ho gaya hai. Kripya photo attach karein.");
+        playSpokenAudio(`${res.data.landmarks || '100 Feet Road'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
       } catch (err) {
         setIssueDescription(sampleText);
       }
@@ -597,6 +600,47 @@ export const App: React.FC = () => {
                     <span className="text-[11px] text-slate-500">Record in any Indian dialect</span>
                   </div>
 
+                  {/* Quick Civic Demo Speech Chips */}
+                  <div className="mb-3">
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+                      Or Try Live Civic Speech Demos:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { label: 'Road Pothole', text: '100 Feet Road pe bohot gehra pothole hai, do bike girte girte bachi hain.' },
+                        { label: 'Waste Overflow', text: 'Vegetable market corner ke paas garbage dump 4 din se sad raha hai, sadak pe kachra faila hai.' },
+                        { label: 'Water Leak', text: 'Main drinking water pipeline leak ho gayi hai, 5th Main road pe lakho liter paani sadak pe beh raha hai.' },
+                        { label: 'No Streetlight', text: 'Ring Road bus stop aur underpass ke paas saari street lights band hain, raat ko pura andhera rehta hai.' },
+                        { label: 'Broken Footpath', text: 'Govt School ke samne footpath poora toota hua hai, pedestrian aur bachon ko heavy traffic road pe chalna pad raha hai.' },
+                        { label: 'Stray Dogs', text: 'Metro station Gate 2 ke paas 8-10 street dogs ka aggressive pack hai, delivery boys aur bikers ko chase kar raha hai.' },
+                      ].map((demo, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={async () => {
+                            setIssueDescription(demo.text);
+                            setIsTranscribing(true);
+                            try {
+                              const fd = new FormData();
+                              fd.append('text_content', demo.text);
+                              const res = await api.post<VoiceTranscription>('/transcribe', fd);
+                              setTranscription(res.data);
+                              setAiEngineStatus(res.data.ai_status);
+                              playSpokenAudio(`Civic complaint for ${res.data.category} recorded. Routing to ${res.data.category} department.`);
+                            } catch (e) {
+                              console.warn(e);
+                            } finally {
+                              setIsTranscribing(false);
+                            }
+                          }}
+                          className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-lg text-[11px] font-medium border border-slate-200 transition-all cursor-pointer"
+                        >
+                          {demo.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Pulsing Voice Recorder Banner */}
                   <div 
                     onClick={isRecording ? stopRecording : startRecording}
@@ -779,7 +823,7 @@ export const App: React.FC = () => {
               {/* Category filter pills overlay */}
               <div className="absolute top-3 left-3 right-3 z-[1000] flex items-center justify-between gap-2 overflow-x-auto pointer-events-auto">
                 <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur p-1 rounded-xl shadow-md border border-slate-200">
-                  {['All', 'Water', 'Electrical', 'Sanitation', 'Roads', 'Safety'].map((cat) => (
+                  {['All', 'Roads', 'Waste', 'Water', 'Streetlights', 'Footpath', 'Stray Animals'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setFilterCategory(cat)}
