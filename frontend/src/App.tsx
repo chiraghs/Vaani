@@ -821,7 +821,7 @@ export const App: React.FC = () => {
             {/* Map Frame (2 cols) */}
             <div className="lg:col-span-2 glass-panel rounded-2xl overflow-hidden flex flex-col h-[560px] relative">
               {/* Category filter pills overlay */}
-              <div className="absolute top-3 left-3 right-3 z-[1000] flex items-center justify-between gap-2 overflow-x-auto pointer-events-auto">
+              <div className="absolute top-3 left-14 right-3 z-[1000] flex items-center justify-between gap-2 overflow-x-auto pointer-events-auto">
                 <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur p-1 rounded-xl shadow-md border border-slate-200">
                   {['All', 'Roads', 'Waste', 'Water', 'Streetlights', 'Footpath', 'Stray Animals'].map((cat) => (
                     <button
@@ -843,7 +843,10 @@ export const App: React.FC = () => {
                 zoom={14}
                 className="w-full h-full"
               >
-                <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+                <TileLayer 
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
+                />
                 <MapController center={mapCenterCoords} />
 
                 {/* Community Radius Circle */}

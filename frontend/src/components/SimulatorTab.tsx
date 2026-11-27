@@ -371,7 +371,10 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
                 </div>
                 <div className="h-28 relative">
                   <MapContainer center={mobCoords} zoom={14} className="w-full h-full">
-                    <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+                    <TileLayer 
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
+                    />
                     <MapController center={mobCoords} />
                     <Marker
                       position={mobCoords}
