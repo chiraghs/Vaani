@@ -433,7 +433,7 @@ export const App: React.FC = () => {
               }`}
             >
               <MapPin size={14} />
-              <span>Live Map ({filteredGrievances.length})</span>
+              <span>Live Map</span>
             </button>
             <button
               onClick={() => setActiveTab('resolver')}
