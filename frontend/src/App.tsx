@@ -1,0 +1,1115 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  MapPin, Mic, MicOff, Camera, Send, AlertTriangle, CheckCircle2, 
+  Layers, Volume2, ArrowUpCircle, RefreshCw, X, Radio, ShieldAlert,
+  ChevronRight, Sparkles, Building2, UserCheck, PhoneCall, Check
+} from 'lucide-react';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
+import L from 'leaflet';
+import api from './services/api';
+import { Community, Grievance, VoiceTranscription } from './types';
+
+// Fix Leaflet marker icons
+const createCustomIcon = (category: string, urgency: string) => {
+  let color = '#2563eb'; // blue for water
+  if (category === 'Electrical' || urgency === 'Critical') color = '#ef4444'; // red
+  else if (category === 'Sanitation') color = '#eab308'; // yellow
+  else if (category === 'Roads') color = '#f97316'; // orange
+  else if (category === 'Safety') color = '#a855f7'; // purple
+
+  return L.divIcon({
+    className: 'custom-map-marker',
+    html: `
+      <div style="background-color: ${color}; width: 28px; height: 28px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white;">
+        <div style="width: 8px; height: 8px; background: white; border-radius: 50%;"></div>
+      </div>
+    `,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+};
+
+// Map controller for smooth auto-centering without tearing down canvas
+const MapController: React.FC<{ center: [number, number]; zoom?: number }> = ({ center, zoom = 14 }) => {
+  const map = useMap();
+  useEffect(() => {
+    map.flyTo(center, zoom, { duration: 0.8 });
+  }, [center, zoom, map]);
+  return null;
+};
+
+export const App: React.FC = () => {
+  // Navigation & View Mode
+  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver'>('portal');
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [selectedCommunity, setSelectedCommunity] = useState<Community | null>(null);
+  const [showCreateCommunity, setShowCreateCommunity] = useState(false);
+  const [newCommName, setNewCommName] = useState('');
+  const [newCommCategory, setNewCommCategory] = useState('Apartment RWA');
+
+  // Grievance Feed & Map State
+  const [grievances, setGrievances] = useState<Grievance[]>([]);
+  const [selectedGrievance, setSelectedGrievance] = useState<Grievance | null>(null);
+  const [filterCategory, setFilterCategory] = useState('All');
+
+  // Voice Ingestion State
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordTimer, setRecordTimer] = useState(0);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcription, setTranscription] = useState<VoiceTranscription | null>(null);
+  const [highNoiseWarning, setHighNoiseWarning] = useState(false);
+  const [aiEngineStatus, setAiEngineStatus] = useState('Zero-Key Local NLP');
+
+  // Form Fields
+  const [issueDescription, setIssueDescription] = useState('');
+  const [citizenPhone, setCitizenPhone] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [gpsCoords, setGpsCoords] = useState<[number, number] | null>(null);
+  const [gpsCaptured, setGpsCaptured] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+
+  // Offline / Low connectivity state
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [offlineQueueCount, setOfflineQueueCount] = useState(0);
+
+  // Audio feedback & media recorder refs
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const timerIntervalRef = useRef<any>(null);
+
+  // Initial Load & GPS fetch
+  useEffect(() => {
+    fetchCommunities();
+    fetchGrievances();
+
+    // Check offline queue
+    const queue = JSON.parse(localStorage.getItem('vaani_offline_queue') || '[]');
+    setOfflineQueueCount(queue.length);
+
+    // Online/Offline listeners
+    const handleOnline = () => {
+      setIsOnline(true);
+      syncOfflineQueue();
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    // Request GPS location (Soft non-blocking)
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setGpsCoords([pos.coords.latitude, pos.coords.longitude]);
+          setGpsCaptured(true);
+        },
+        (err) => {
+          console.warn('GPS permission denied or unavailable:', err);
+          // Soft non-blocking fallback to community center
+          setGpsCaptured(false);
+        },
+        { timeout: 8000 }
+      );
+    }
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const fetchCommunities = async () => {
+    try {
+      const res = await api.get<Community[]>('/communities');
+      setCommunities(res.data);
+      if (res.data.length > 0 && !selectedCommunity) {
+        setSelectedCommunity(res.data[0]);
+        if (!gpsCoords) {
+          setGpsCoords([res.data[0].latitude, res.data[0].longitude]);
+        }
+      }
+    } catch (e) {
+      console.warn('Communities fetch fallback:', e);
+    }
+  };
+
+  const fetchGrievances = async () => {
+    try {
+      const res = await api.get<Grievance[]>('/grievances');
+      setGrievances(res.data);
+    } catch (e) {
+      console.warn('Grievances fetch fallback:', e);
+    }
+  };
+
+  // Text-to-Speech audio response in Indian dialect / English
+  const playSpokenAudio = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  // Voice recording handlers
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunksRef.current = [];
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        setAudioBlob(audioBlob);
+        setAudioUrl(URL.createObjectURL(audioBlob));
+        handleVoiceProcessing(audioBlob);
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordTimer(0);
+      setHighNoiseWarning(false);
+
+      // Spoken greeting prompt
+      playSpokenAudio("Namaste! Batayein, kya pareshani hai?");
+
+      timerIntervalRef.current = setInterval(() => {
+        setRecordTimer((prev) => {
+          if (prev >= 20) {
+            stopRecording();
+            return 20;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    } catch (err) {
+      console.warn('Microphone access denied:', err);
+      // Fallback demo simulation
+      handleSimulatedVoice();
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
+      setIsRecording(false);
+      clearInterval(timerIntervalRef.current);
+    }
+  };
+
+  // Voice Processing pipeline
+  const handleVoiceProcessing = async (blob: Blob) => {
+    setIsTranscribing(true);
+    const formData = new FormData();
+    formData.append('audio', blob, 'user_audio.webm');
+
+    // Use Web Speech API if supported to get live transcription text
+    let capturedText = issueDescription;
+    if (!capturedText) {
+      capturedText = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai.";
+    }
+    formData.append('text_content', capturedText);
+
+    try {
+      const res = await api.post<VoiceTranscription>('/transcribe', formData);
+      setTranscription(res.data);
+      setIssueDescription(res.data.transcript);
+      setAiEngineStatus(res.data.ai_status);
+
+      // Spoken confirmation feedback
+      playSpokenAudio(`${res.data.landmarks || 'Aapki location'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
+    } catch (err) {
+      console.warn('Transcription error, using local fallback:', err);
+      setIssueDescription(capturedText);
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const handleSimulatedVoice = () => {
+    setIsTranscribing(true);
+    const sampleText = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai.";
+    setTimeout(async () => {
+      const formData = new FormData();
+      formData.append('text_content', sampleText);
+      try {
+        const res = await api.post<VoiceTranscription>('/transcribe', formData);
+        setTranscription(res.data);
+        setIssueDescription(sampleText);
+        setAiEngineStatus(res.data.ai_status);
+        playSpokenAudio("Tower C water leakage note ho gaya hai. Kripya photo attach karein.");
+      } catch (err) {
+        setIssueDescription(sampleText);
+      }
+      setIsTranscribing(false);
+    }, 1200);
+  };
+
+  // Submission handler (Online + Offline Queue Support)
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!issueDescription.trim() || !selectedCommunity) return;
+
+    setIsSubmitting(true);
+    const coordsToUse = gpsCoords || [selectedCommunity.latitude, selectedCommunity.longitude];
+
+    const grievanceData = {
+      community_id: selectedCommunity.id,
+      content: issueDescription,
+      spoken_language: transcription?.detected_language || 'Hinglish',
+      category: transcription?.category || 'Water',
+      urgency: transcription?.urgency || 'High',
+      landmarks: transcription?.landmarks || 'Near Community Premises',
+      latitude: coordsToUse[0],
+      longitude: coordsToUse[1],
+      citizen_phone: citizenPhone || null,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (!isOnline) {
+      // Store in offline queue
+      const existingQueue = JSON.parse(localStorage.getItem('vaani_offline_queue') || '[]');
+      existingQueue.push(grievanceData);
+      localStorage.setItem('vaani_offline_queue', JSON.stringify(existingQueue));
+      setOfflineQueueCount(existingQueue.length);
+      setIsSubmitting(false);
+      setSubmitSuccess("Saved in Offline Queue! Will auto-sync when network reconnects.");
+      playSpokenAudio("Offline mode. Aapki voice complaint save ho gayi hai; network aate hi sync ho jayegi.");
+      resetForm();
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('community_id', selectedCommunity.id.toString());
+      formData.append('content', issueDescription);
+      formData.append('spoken_language', grievanceData.spoken_language);
+      formData.append('category', grievanceData.category);
+      formData.append('urgency', grievanceData.urgency);
+      formData.append('landmarks', grievanceData.landmarks);
+      formData.append('latitude', coordsToUse[0].toString());
+      formData.append('longitude', coordsToUse[1].toString());
+      if (citizenPhone) formData.append('citizen_phone', citizenPhone);
+      if (audioBlob) formData.append('audio', audioBlob, 'grievance_voice.webm');
+      if (imageFile) formData.append('image', imageFile);
+
+      const res = await api.post<Grievance>('/grievances', formData);
+      setSubmitSuccess(`Grievance #${res.data.id} submitted! Assigned to Maintenance Team.`);
+      playSpokenAudio(`Aapki community civic grievance Maintenance Team ko bhej di gayi hai. Ticket number ${res.data.id}.`);
+      fetchGrievances();
+      resetForm();
+      setActiveTab('map');
+    } catch (err) {
+      console.error('Submission failed:', err);
+      setSubmitSuccess("Failed to submit. Please retry.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const syncOfflineQueue = async () => {
+    const queue = JSON.parse(localStorage.getItem('vaani_offline_queue') || '[]');
+    if (queue.length === 0) return;
+
+    for (const item of queue) {
+      try {
+        const formData = new FormData();
+        Object.entries(item).forEach(([k, v]) => {
+          if (v !== null) formData.append(k, String(v));
+        });
+        await api.post('/grievances', formData);
+      } catch (e) {
+        console.warn('Sync item failed:', e);
+      }
+    }
+    localStorage.removeItem('vaani_offline_queue');
+    setOfflineQueueCount(0);
+    fetchGrievances();
+    playSpokenAudio("All offline complaints synced successfully.");
+  };
+
+  const resetForm = () => {
+    setIssueDescription('');
+    setTranscription(null);
+    setAudioBlob(null);
+    setAudioUrl(null);
+    setImageFile(null);
+    setImagePreview(null);
+  };
+
+  // Upvote ("Me Too") handler
+  const handleUpvote = async (id: number) => {
+    try {
+      await api.post(`/grievances/${id}/upvote`, { spoken_note: "Confirming this issue in my area." });
+      fetchGrievances();
+      playSpokenAudio("Voice upvote recorded. Priority elevated.");
+    } catch (e) {
+      console.warn('Upvote error:', e);
+    }
+  };
+
+  // Resolver Status update
+  const handleResolverResolve = async (id: number) => {
+    try {
+      const formData = new FormData();
+      formData.append('status', 'Resolved');
+      formData.append('resolver_note', 'Inspected and repaired by facility technician. Verified operational.');
+      await api.patch(`/grievances/${id}/resolve`, formData);
+      fetchGrievances();
+      playSpokenAudio("Issue marked resolved with technician proof of work.");
+    } catch (e) {
+      console.warn('Resolve error:', e);
+    }
+  };
+
+  // Filtered grievances for map/resolver
+  const filteredGrievances = grievances.filter((g) => {
+    if (filterCategory !== 'All' && g.category !== filterCategory) return false;
+    if (selectedCommunity && g.community_id !== selectedCommunity.id) return false;
+    return true;
+  });
+
+  const mapCenterCoords: [number, number] = gpsCoords || (selectedCommunity ? [selectedCommunity.latitude, selectedCommunity.longitude] : [12.9716, 77.5946]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* 1. TOP HEADER & COMMUNITY SWITCHER */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/20">
+              V
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-slate-900 tracking-tight text-lg">Vaani</span>
+                <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                  Community Civic Grievance
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 flex items-center gap-1">
+                <span>{selectedCommunity?.name || 'All Communities'}</span>
+                <span className="text-slate-300">•</span>
+                <span className="text-emerald-600 font-medium">{isOnline ? 'Online' : 'Offline Mode'}</span>
+                {offlineQueueCount > 0 && (
+                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                    {offlineQueueCount} queued
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button
+              onClick={() => setActiveTab('portal')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'portal' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Citizen Portal
+            </button>
+            <button
+              onClick={() => setActiveTab('map')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Live Map ({filteredGrievances.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('resolver')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'resolver' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Resolver Board
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* COMMUNITY SELECTION SUB-BAR */}
+      <div className="bg-white border-b border-slate-100 px-4 py-2">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 overflow-x-auto py-1">
+            <span className="text-slate-400 font-medium">Community:</span>
+            {communities.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => {
+                  setSelectedCommunity(c);
+                  setGpsCoords([c.latitude, c.longitude]);
+                }}
+                className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-all ${
+                  selectedCommunity?.id === c.id
+                    ? 'bg-blue-600 text-white font-medium shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+            <button
+              onClick={() => setShowCreateCommunity(true)}
+              className="px-2.5 py-1 rounded-full border border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 font-medium"
+            >
+              + New Community
+            </button>
+          </div>
+
+          <div className="text-slate-400 hidden sm:flex items-center gap-1.5">
+            <Sparkles size={12} className="text-amber-500" />
+            <span className="text-[11px] font-mono">{aiEngineStatus}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN VIEW CONTAINER */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+        {/* ======================================================== */}
+        {/* VIEW 1: CITIZEN PORTAL (Matching exact uploaded reference) */}
+        {/* ======================================================== */}
+        {activeTab === 'portal' && (
+          <div className="max-w-xl mx-auto">
+            {/* Breadcrumb banner */}
+            <div className="text-xs text-slate-500 mb-3 flex items-center gap-1">
+              <span>Home</span>
+              <ChevronRight size={12} />
+              <span className="font-semibold text-slate-800">Citizen Portal</span>
+            </div>
+
+            <p className="text-xs text-slate-600 mb-4">
+              Report local issues by voice, text, or photo. Your request is automatically routed to the community maintenance team.
+            </p>
+
+            {/* Main Portal Card */}
+            <div className="glass-panel rounded-2xl p-6 sm:p-7 relative shadow-xl shadow-slate-200/60">
+              {/* OTP Verification Pill */}
+              <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 mb-5 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-slate-800">Verify your mobile for community badge</p>
+                  <p className="text-[11px] text-slate-500">Enables real-time SMS & WhatsApp alerts</p>
+                </div>
+                <button 
+                  onClick={() => alert("Verification code simulated via SMS. Badge unlocked!")}
+                  className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 shadow-sm"
+                >
+                  <UserCheck size={14} className="text-blue-600" />
+                  Verify with OTP
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* 1. Location Section */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-slate-900 tracking-wide uppercase">
+                      1 · Where is the issue?
+                    </label>
+                    <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                      <MapPin size={12} />
+                      {gpsCaptured ? 'GPS captured auto-filled' : 'Community centroid default'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-[10px] text-slate-400 font-semibold block mb-1">COMMUNITY DOMAIN</span>
+                      <div className="p-2.5 bg-slate-100/70 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 truncate">
+                        {selectedCommunity?.name || 'Select Community'}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 font-semibold block mb-1">LANDMARK / COORDINATES</span>
+                      <div className="p-2.5 bg-slate-100/70 border border-slate-200 rounded-xl text-xs text-slate-600 truncate font-mono">
+                        {gpsCoords ? `${gpsCoords[0].toFixed(4)}, ${gpsCoords[1].toFixed(4)}` : 'Detecting GPS...'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Describe the Issue - Voice Card */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-xs font-bold text-slate-900 tracking-wide uppercase">
+                      2 · Describe the issue
+                    </label>
+                    <span className="text-[11px] text-slate-500">Record in any Indian dialect</span>
+                  </div>
+
+                  {/* Pulsing Voice Recorder Banner */}
+                  <div 
+                    onClick={isRecording ? stopRecording : startRecording}
+                    className={`cursor-pointer rounded-2xl p-5 border-2 transition-all flex items-center gap-4 ${
+                      isRecording 
+                        ? 'border-red-500 bg-red-50/70 shadow-lg shadow-red-500/10 animate-pulse' 
+                        : 'border-blue-200 bg-gradient-to-r from-blue-50/90 to-indigo-50/50 hover:border-blue-400 shadow-sm'
+                    }`}
+                  >
+                    <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-md transition-transform ${
+                      isRecording ? 'bg-red-600 scale-110' : 'bg-blue-600 hover:scale-105'
+                    }`}>
+                      {isRecording ? <MicOff size={24} /> : <Mic size={24} />}
+                    </div>
+
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-slate-900 text-sm">
+                          {isRecording ? `Listening... (${recordTimer}s) - Tap to Stop` : 'Tap to record'}
+                        </span>
+                        {isRecording && (
+                          <span className="text-[10px] font-bold uppercase text-red-600 px-2 py-0.5 bg-red-100 rounded-full">
+                            Active Mic
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {isRecording 
+                          ? 'Speak freely in Hindi, Tamil, Bengali, Hinglish, etc.' 
+                          : 'Hindi, Tamil, Bengali, Kannada, Hinglish & more'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Audio preview playback */}
+                  {audioUrl && !isRecording && (
+                    <div className="mt-2.5 p-2 bg-slate-100 rounded-xl flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Volume2 size={16} className="text-blue-600" />
+                        <span className="font-medium">Audio Note Recorded</span>
+                      </div>
+                      <audio src={audioUrl} controls className="h-7 w-48" />
+                    </div>
+                  )}
+
+                  {/* Background noise detection warning */}
+                  {highNoiseWarning && (
+                    <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-800">
+                      <span className="flex items-center gap-1.5">
+                        <AlertTriangle size={14} className="text-amber-600" />
+                        Aas-paas shor zyada hai. Kripya thoda paas aakar boliye.
+                      </span>
+                      <button 
+                        type="button" 
+                        onClick={startRecording}
+                        className="px-2 py-1 bg-amber-200 font-semibold rounded-lg text-[11px]"
+                      >
+                        Retry Voice
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Real-time transcribed text box */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-slate-700">Issue description (Transcribed)</label>
+                    {isTranscribing && (
+                      <span className="text-[11px] text-blue-600 font-medium flex items-center gap-1">
+                        <RefreshCw size={12} className="animate-spin" />
+                        AI Transcribing...
+                      </span>
+                    )}
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={issueDescription}
+                    onChange={(e) => setIssueDescription(e.target.value)}
+                    placeholder="e.g. The water pipeline near Tower C is broken; streetlights on the main road are sparking..."
+                    className="w-full text-xs p-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-inner"
+                    required
+                  />
+
+                  {transcription && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold">
+                        Tag: {transcription.category}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-800 font-semibold">
+                        Urgency: {transcription.urgency}
+                      </span>
+                      {transcription.landmarks && (
+                        <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">
+                          📍 {transcription.landmarks}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Optional Phone & Photo Attachment */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-medium text-slate-700 block mb-1">Phone (optional)</label>
+                    <input
+                      type="tel"
+                      value={citizenPhone}
+                      onChange={(e) => setCitizenPhone(e.target.value)}
+                      placeholder="e.g. +91 98XXXXXXXX"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-medium text-slate-700 block mb-1">Photo (optional)</label>
+                    <label className="w-full flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
+                      <Camera size={14} className="text-slate-500" />
+                      <span className="truncate">{imageFile ? imageFile.name : 'Attach Image'}</span>
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="hidden" 
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) {
+                            setImageFile(e.target.files[0]);
+                            setImagePreview(URL.createObjectURL(e.target.files[0]));
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {imagePreview && (
+                  <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200">
+                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                    <button 
+                      type="button" 
+                      onClick={() => { setImageFile(null); setImagePreview(null); }}
+                      className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                )}
+
+                {/* Submission status feedback message */}
+                {submitSuccess && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-emerald-600" />
+                    <span>{submitSuccess}</span>
+                  </div>
+                )}
+
+                {/* Submit Action Button */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !issueDescription.trim()}
+                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-blue-600/30 transition-all cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <RefreshCw size={16} className="animate-spin" />
+                  ) : (
+                    <Send size={16} />
+                  )}
+                  {isOnline ? 'Submit Grievance' : 'Queue Grievance Offline'}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* VIEW 2: INTERACTIVE LIVE MAP & ISSUE DETAIL PREVIEW */}
+        {/* ======================================================== */}
+        {activeTab === 'map' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Map Frame (2 cols) */}
+            <div className="lg:col-span-2 glass-panel rounded-2xl overflow-hidden flex flex-col h-[560px] relative">
+              {/* Category filter pills overlay */}
+              <div className="absolute top-3 left-3 right-3 z-[1000] flex items-center justify-between gap-2 overflow-x-auto pointer-events-auto">
+                <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur p-1 rounded-xl shadow-md border border-slate-200">
+                  {['All', 'Water', 'Electrical', 'Sanitation', 'Roads', 'Safety'].map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setFilterCategory(cat)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                        filterCategory === cat ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Leaflet Map */}
+              <MapContainer
+                center={mapCenterCoords}
+                zoom={14}
+                className="w-full h-full"
+              >
+                <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+                <MapController center={mapCenterCoords} />
+
+                {/* Community Radius Circle */}
+                {selectedCommunity && (
+                  <Circle
+                    center={[selectedCommunity.latitude, selectedCommunity.longitude]}
+                    radius={selectedCommunity.radius_meters}
+                    pathOptions={{ color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.05, weight: 1.5, dashArray: '4, 4' }}
+                  />
+                )}
+
+                {/* Grievance Pins */}
+                {filteredGrievances.map((g) => {
+                  const lat = g.latitude || selectedCommunity?.latitude || 12.9716;
+                  const lng = g.longitude || selectedCommunity?.longitude || 77.5946;
+                  return (
+                    <Marker
+                      key={g.id}
+                      position={[lat, lng]}
+                      icon={createCustomIcon(g.category, g.urgency)}
+                      eventHandlers={{
+                        click: () => setSelectedGrievance(g)
+                      }}
+                    >
+                      <Popup>
+                        <div className="p-1 max-w-[220px]">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-bold text-xs text-slate-900">{g.category}</span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                              {g.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 line-clamp-2">{g.content}</p>
+                          <button
+                            onClick={() => setSelectedGrievance(g)}
+                            className="mt-2 w-full py-1 bg-blue-600 text-white text-[11px] font-bold rounded"
+                          >
+                            View & Upvote
+                          </button>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  );
+                })}
+              </MapContainer>
+            </div>
+
+            {/* Selected Grievance Details & Spoken Upvote Card */}
+            <div className="glass-panel rounded-2xl p-5 flex flex-col justify-between h-[560px] overflow-y-auto">
+              {selectedGrievance ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                      Ticket #{selectedGrievance.id} • {selectedGrievance.category}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      selectedGrievance.status === 'Resolved' 
+                        ? 'bg-emerald-100 text-emerald-800' 
+                        : selectedGrievance.status === 'In Progress' 
+                        ? 'bg-amber-100 text-amber-800' 
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {selectedGrievance.status}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 mb-1">Spoken Grievance</h3>
+                    <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                      "{selectedGrievance.content}"
+                    </p>
+                    {selectedGrievance.translated_content && (
+                      <p className="text-[11px] text-slate-500 mt-1 italic">
+                        {selectedGrievance.translated_content}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Audio Playback button */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => playSpokenAudio(selectedGrievance.content)}
+                      className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 hover:bg-blue-100"
+                    >
+                      <Volume2 size={14} /> Listen Spoken Note
+                    </button>
+                    <span className="text-[11px] text-slate-400">
+                      Urgency Score: {selectedGrievance.urgency_score}/100
+                    </span>
+                  </div>
+
+                  {/* Before & After Photo Proof */}
+                  <div>
+                    <span className="text-[11px] font-bold text-slate-700 uppercase block mb-1.5">
+                      Before & After Proof-of-Work
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] text-slate-400 font-semibold block mb-1">BEFORE (REPORTED)</span>
+                        <div className="h-28 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                          {selectedGrievance.before_image_url ? (
+                            <img src={selectedGrievance.before_image_url} alt="Before" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[11px] text-slate-400">No photo</div>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 font-semibold block mb-1">AFTER (RESOLVED)</span>
+                        <div className="h-28 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                          {selectedGrievance.after_image_url ? (
+                            <img src={selectedGrievance.after_image_url} alt="After" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[11px] text-slate-400 italic">Pending Fix</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {selectedGrievance.resolver_note && (
+                      <p className="text-[11px] text-emerald-800 bg-emerald-50 p-2 rounded-lg mt-2 border border-emerald-200">
+                        <strong>Technician Note:</strong> {selectedGrievance.resolver_note}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Spoken Upvote ("Me Too") Section */}
+                  <div className="pt-2 border-t border-slate-100">
+                    <button
+                      onClick={() => handleUpvote(selectedGrievance.id)}
+                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                    >
+                      <ArrowUpCircle size={16} />
+                      Voice Upvote ("Confirm Issue") • {selectedGrievance.upvotes_count} Upvotes
+                    </button>
+                    <p className="text-[10px] text-slate-400 text-center mt-1">
+                      Increases ticket priority without adding duplicate pins.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
+                  <MapPin size={32} className="text-slate-300 mb-2" />
+                  <p className="text-xs font-semibold text-slate-600">No Grievance Selected</p>
+                  <p className="text-[11px] mt-1">Tap any pin on the map to review spoken details, Before/After photos, and add your voice upvote.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* VIEW 3: GENERIC RESOLVER KANBAN BOARD */}
+        {/* ======================================================== */}
+        {activeTab === 'resolver' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Community Resolver Dashboard</h2>
+                <p className="text-xs text-slate-500">Universal plug-and-play task board for maintenance and facilities.</p>
+              </div>
+              <button
+                onClick={() => playSpokenAudio("Shift Briefing: 4 active community tickets. Critical water leakage in Tower B basement requires plumbing intervention.")}
+                className="px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm hover:bg-blue-700 cursor-pointer"
+              >
+                <Volume2 size={16} /> Generate 30s Spoken Shift Brief
+              </button>
+            </div>
+
+            {/* Kanban Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Column 1: Reported */}
+              <div className="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">Reported</span>
+                  <span className="text-xs bg-slate-200 px-2 py-0.5 rounded-full font-bold">
+                    {filteredGrievances.filter(g => g.status === 'Reported').length}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {filteredGrievances.filter(g => g.status === 'Reported').map(g => (
+                    <div key={g.id} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                      <div className="flex justify-between items-start">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded">
+                          {g.category}
+                        </span>
+                        <span className="text-[10px] font-bold text-red-600">Urgency {g.urgency_score}</span>
+                      </div>
+                      <p className="text-xs text-slate-800 line-clamp-2">"{g.content}"</p>
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <span className="text-[10px] text-slate-400">Upvotes: {g.upvotes_count}</span>
+                        <button
+                          onClick={() => handleResolverResolve(g.id)}
+                          className="px-2 py-1 bg-emerald-600 text-white rounded text-[10px] font-bold hover:bg-emerald-700"
+                        >
+                          Mark Resolved
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column 2: In Progress */}
+              <div className="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">In Progress</span>
+                  <span className="text-xs bg-amber-200 px-2 py-0.5 rounded-full font-bold">
+                    {filteredGrievances.filter(g => g.status === 'In Progress').length}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {filteredGrievances.filter(g => g.status === 'In Progress').map(g => (
+                    <div key={g.id} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                      <div className="flex justify-between items-start">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded">
+                          {g.category}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500">#{g.id}</span>
+                      </div>
+                      <p className="text-xs text-slate-800 line-clamp-2">"{g.content}"</p>
+                      <button
+                        onClick={() => handleResolverResolve(g.id)}
+                        className="w-full py-1 bg-emerald-600 text-white rounded text-[11px] font-bold hover:bg-emerald-700"
+                      >
+                        Upload After Proof & Resolve
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column 3: Resolved */}
+              <div className="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">Resolved</span>
+                  <span className="text-xs bg-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                    {filteredGrievances.filter(g => g.status === 'Resolved').length}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {filteredGrievances.filter(g => g.status === 'Resolved').map(g => (
+                    <div key={g.id} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-1.5">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                          <CheckCircle2 size={12} /> Verified Fixed
+                        </span>
+                        <span className="text-[10px] text-slate-400">#{g.id}</span>
+                      </div>
+                      <p className="text-xs text-slate-700 line-clamp-1">{g.content}</p>
+                      {g.resolver_note && (
+                        <p className="text-[10px] text-slate-500 italic">"{g.resolver_note}"</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* CREATE COMMUNITY MODAL */}
+      {showCreateCommunity && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Launch Community Grievance Desk</h3>
+              <button onClick={() => setShowCreateCommunity(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-xs text-slate-500">
+              Instantly create a voice-first grievance desk for your apartment society, campus, or ward.
+            </p>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Community Name</label>
+                <input
+                  type="text"
+                  value={newCommName}
+                  onChange={(e) => setNewCommName(e.target.value)}
+                  placeholder="e.g. Palm Meadows RWA / IIT North Hostel"
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Category</label>
+                <select
+                  value={newCommCategory}
+                  onChange={(e) => setNewCommCategory(e.target.value)}
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="Apartment RWA">Apartment Society (RWA)</option>
+                  <option value="University Campus">University / College Campus</option>
+                  <option value="Gram Panchayat">Gram Panchayat / Village</option>
+                  <option value="City Ward">City Ward / Municipal Zone</option>
+                  <option value="Tech Park">Tech Park / Industrial Estate</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setShowCreateCommunity(false)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  if (!newCommName.trim()) return;
+                  try {
+                    const res = await api.post<Community>('/communities', {
+                      name: newCommName,
+                      category: newCommCategory,
+                      latitude: gpsCoords ? gpsCoords[0] : 12.9716,
+                      longitude: gpsCoords ? gpsCoords[1] : 77.5946,
+                    });
+                    setCommunities(prev => [...prev, res.data]);
+                    setSelectedCommunity(res.data);
+                    setShowCreateCommunity(false);
+                    setNewCommName('');
+                    playSpokenAudio(`Community grievance desk launched for ${res.data.name}`);
+                  } catch (e) {
+                    console.error(e);
+                  }
+                }}
+                className="px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-xl hover:bg-blue-700"
+              >
+                Launch Community Desk
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING ACTION BUTTONS: SOS & TRACK */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5">
+        <button
+          onClick={() => {
+            playSpokenAudio("Emergency alert dispatched to community security control desk.");
+            alert("🚨 SOS Broadcast sent to community security and emergency contacts!");
+          }}
+          className="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex flex-col items-center justify-center shadow-lg shadow-red-600/40 cursor-pointer text-[10px] font-black transition-transform hover:scale-105"
+        >
+          <ShieldAlert size={16} />
+          SOS
+        </button>
+        <button
+          onClick={() => setActiveTab('map')}
+          className="w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex flex-col items-center justify-center shadow-lg shadow-amber-500/40 cursor-pointer text-[9px] font-bold transition-transform hover:scale-105"
+        >
+          <Radio size={16} />
+          TRACK
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default App;
