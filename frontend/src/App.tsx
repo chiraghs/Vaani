@@ -125,6 +125,28 @@ export const App: React.FC = () => {
     };
   }, []);
 
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsCoords([pos.coords.latitude, pos.coords.longitude]);
+        setGpsCaptured(true);
+        playSpokenAudio("GPS location captured.");
+      },
+      (err) => {
+        console.warn('GPS detection error:', err);
+        if (selectedCommunity) {
+          setGpsCoords([selectedCommunity.latitude, selectedCommunity.longitude]);
+        }
+        alert("GPS permission not granted. Set to active community location.");
+      },
+      { timeout: 8000 }
+    );
+  };
+
   const fetchCommunities = async () => {
     try {
       const res = await api.get<Community[]>('/communities');
@@ -535,10 +557,19 @@ export const App: React.FC = () => {
                     <label className="text-xs font-bold text-slate-900 tracking-wide uppercase">
                       1 · Where is the issue?
                     </label>
-                    <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
-                      <MapPin size={12} />
-                      {gpsCaptured ? 'GPS captured auto-filled' : 'Community centroid default'}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleDetectLocation}
+                      className={`text-[11px] font-medium flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all ${
+                        gpsCaptured 
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                          : 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer'
+                      }`}
+                      title={gpsCaptured ? 'Location automatically acquired via GPS' : 'Click to detect your current GPS location'}
+                    >
+                      <MapPin size={12} className={gpsCaptured ? 'text-emerald-600' : 'text-blue-600'} />
+                      <span>{gpsCaptured ? 'GPS Captured' : 'Detect my Location'}</span>
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
