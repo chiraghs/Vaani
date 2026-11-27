@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   MapPin, Mic, MicOff, Camera, Send, AlertTriangle, CheckCircle2, 
   Layers, Volume2, ArrowUpCircle, RefreshCw, X, Radio, ShieldAlert,
   ChevronRight, Sparkles, Building2, UserCheck, PhoneCall, Check,
-  Smartphone, Settings, Home, Plus
+  Smartphone, Settings, Home, Plus, LocateFixed
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
 import L from 'leaflet';
@@ -57,6 +57,7 @@ export const App: React.FC = () => {
   const [grievances, setGrievances] = useState<Grievance[]>([]);
   const [selectedGrievance, setSelectedGrievance] = useState<Grievance | null>(null);
   const [filterCategory, setFilterCategory] = useState('All');
+  const [filterStatus, setFilterStatus] = useState('All');
 
   // Voice Ingestion State
   const [isRecording, setIsRecording] = useState(false);
@@ -405,11 +406,23 @@ export const App: React.FC = () => {
   // Filtered grievances for map/resolver
   const filteredGrievances = grievances.filter((g) => {
     if (filterCategory !== 'All' && g.category !== filterCategory) return false;
+    if (filterStatus !== 'All' && g.status !== filterStatus) return false;
     if (selectedCommunity && g.community_id !== selectedCommunity.id) return false;
     return true;
   });
 
-  const mapCenterCoords: [number, number] = gpsCoords || (selectedCommunity ? [selectedCommunity.latitude, selectedCommunity.longitude] : [12.9716, 77.5946]);
+  const severityCounts = useMemo(() => {
+    const c = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+    grievances
+      .filter((g) => !selectedCommunity || g.community_id === selectedCommunity.id)
+      .forEach((g) => {
+        const u = g.urgency as 'Critical' | 'High' | 'Medium' | 'Low';
+        if (c[u] !== undefined) c[u]++;
+      });
+    return c;
+  }, [grievances, selectedCommunity]);
+
+  const mapCenterCoords: [number, number] = gpsCoords || (selectedCommunity ? [selectedCommunity.latitude, selectedCommunity.longitude] : [12.9784, 77.6408]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -814,131 +827,186 @@ export const App: React.FC = () => {
         )}
 
         {/* ======================================================== */}
-        {/* VIEW 2: INTERACTIVE LIVE MAP & ISSUE DETAIL PREVIEW */}
+        {/* VIEW 2: INTERACTIVE LIVE MAP (Civic-Pulse UI Architecture) */}
         {/* ======================================================== */}
         {activeTab === 'map' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Map Frame (2 cols) */}
-            <div className="lg:col-span-2 glass-panel rounded-2xl overflow-hidden flex flex-col h-[560px] relative">
-              {/* Category filter pills overlay */}
-              <div className="absolute top-3 left-14 right-3 z-[1000] flex items-center justify-between gap-2 overflow-x-auto pointer-events-auto">
-                <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur p-1 rounded-xl shadow-md border border-slate-200">
-                  {['All', 'Roads', 'Waste', 'Water', 'Streetlights', 'Footpath', 'Stray Animals'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setFilterCategory(cat)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        filterCategory === cat ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
+          <div className="relative glass-panel rounded-3xl overflow-hidden flex flex-col h-[calc(100vh-170px)] min-h-[600px] border border-slate-200 shadow-2xl">
+            
+            {/* 1. TOP FLOATING FILTERS (Civic Categories + Status) */}
+            <div className="absolute top-3.5 left-14 right-3.5 z-[1000] flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+              {/* Category Pills */}
+              <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-slate-200 overflow-x-auto max-w-full">
+                {['All', 'Roads', 'Waste', 'Water', 'Streetlights', 'Footpath', 'Stray Animals'].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setFilterCategory(cat)}
+                    className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                      filterCategory === cat ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
 
-              {/* Leaflet Map */}
-              <MapContainer
-                center={mapCenterCoords}
-                zoom={14}
-                className="w-full h-full"
-              >
-                <TileLayer 
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
-                />
-                <MapController center={mapCenterCoords} />
-
-                {/* Community Radius Circle */}
-                {selectedCommunity && (
-                  <Circle
-                    center={[selectedCommunity.latitude, selectedCommunity.longitude]}
-                    radius={selectedCommunity.radius_meters}
-                    pathOptions={{ color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.05, weight: 1.5, dashArray: '4, 4' }}
-                  />
-                )}
-
-                {/* Grievance Pins */}
-                {filteredGrievances.map((g) => {
-                  const lat = g.latitude || selectedCommunity?.latitude || 12.9716;
-                  const lng = g.longitude || selectedCommunity?.longitude || 77.5946;
-                  return (
-                    <Marker
-                      key={g.id}
-                      position={[lat, lng]}
-                      icon={createCustomIcon(g.category, g.urgency)}
-                      eventHandlers={{
-                        click: () => setSelectedGrievance(g)
-                      }}
-                    >
-                      <Popup>
-                        <div className="p-1 max-w-[220px]">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="font-bold text-xs text-slate-900">{g.category}</span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
-                              {g.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-600 line-clamp-2">{g.content}</p>
-                          <button
-                            onClick={() => setSelectedGrievance(g)}
-                            className="mt-2 w-full py-1 bg-blue-600 text-white text-[11px] font-bold rounded"
-                          >
-                            View & Upvote
-                          </button>
-                        </div>
-                      </Popup>
-                    </Marker>
-                  );
-                })}
-              </MapContainer>
+              {/* Status Pills */}
+              <div className="flex items-center gap-1 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-slate-200">
+                {['All', 'Reported', 'In Progress', 'Resolved'].map((st) => (
+                  <button
+                    key={st}
+                    onClick={() => setFilterStatus(st)}
+                    className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                      filterStatus === st ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Selected Grievance Details & Spoken Upvote Card */}
-            <div className="glass-panel rounded-2xl p-5 flex flex-col justify-between h-[560px] overflow-y-auto">
-              {selectedGrievance ? (
+            {/* 2. LEAFLET FULL CANVAS */}
+            <MapContainer
+              center={mapCenterCoords}
+              zoom={14}
+              className="w-full h-full"
+            >
+              <TileLayer 
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
+              />
+              <MapController center={mapCenterCoords} />
+
+              {/* Community Jurisdiction Boundary Circle */}
+              {selectedCommunity && (
+                <Circle
+                  center={[selectedCommunity.latitude, selectedCommunity.longitude]}
+                  radius={selectedCommunity.radius_meters}
+                  pathOptions={{ color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.05, weight: 1.5, dashArray: '4, 4' }}
+                />
+              )}
+
+              {/* Grievance Pins */}
+              {filteredGrievances.map((g) => {
+                const lat = g.latitude || selectedCommunity?.latitude || 12.9784;
+                const lng = g.longitude || selectedCommunity?.longitude || 77.6408;
+                return (
+                  <Marker
+                    key={g.id}
+                    position={[lat, lng]}
+                    icon={createCustomIcon(g.category, g.urgency)}
+                    eventHandlers={{
+                      click: () => setSelectedGrievance(g)
+                    }}
+                  >
+                    <Popup>
+                      <div className="p-1 max-w-[220px]">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-bold text-xs text-slate-900">{g.category}</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                            {g.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 line-clamp-2">{g.content}</p>
+                        <button
+                          onClick={() => setSelectedGrievance(g)}
+                          className="mt-2 w-full py-1 bg-blue-600 text-white text-[11px] font-bold rounded cursor-pointer"
+                        >
+                          View Details & Upvote
+                        </button>
+                      </div>
+                    </Popup>
+                  </Marker>
+                );
+              })}
+            </MapContainer>
+
+            {/* 3. FLOATING MAP LEGEND (Civic-Pulse Bottom-Left) */}
+            <div className="absolute bottom-5 left-5 z-[1000] pointer-events-auto">
+              <div className="bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-slate-200 min-w-[160px] space-y-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Severity Breakdown
+                </div>
+                <div className="flex flex-col gap-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                      Critical
+                    </span>
+                    <span className="font-bold text-slate-800">{severityCounts.Critical}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                      High
+                    </span>
+                    <span className="font-bold text-slate-800">{severityCounts.High}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                      Medium
+                    </span>
+                    <span className="font-bold text-slate-800">{severityCounts.Medium}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                      Resolved
+                    </span>
+                    <span className="font-bold text-emerald-700">
+                      {filteredGrievances.filter(g => g.status === 'Resolved').length}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. FLOATING NEAR ME GPS ACTION (Civic-Pulse Bottom-Center) */}
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] pointer-events-auto">
+              <button
+                onClick={handleDetectLocation}
+                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-xl shadow-blue-600/30 transition-all cursor-pointer hover:scale-105"
+                title="Locate around your current GPS coordinates"
+              >
+                <LocateFixed size={15} />
+                <span>Near Me</span>
+              </button>
+            </div>
+
+            {/* 5. FLOATING SLIDE-OVER ISSUE DETAIL PANEL (Civic-Pulse Right Drawer) */}
+            {selectedGrievance && (
+              <div className="absolute top-3.5 right-3.5 bottom-3.5 w-96 max-w-[calc(100%-28px)] z-[1010] bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-200 overflow-y-auto flex flex-col justify-between pointer-events-auto animate-fade-in">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                      Ticket #{selectedGrievance.id} • {selectedGrievance.category}
-                    </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      selectedGrievance.status === 'Resolved' 
-                        ? 'bg-emerald-100 text-emerald-800' 
-                        : selectedGrievance.status === 'In Progress' 
-                        ? 'bg-amber-100 text-amber-800' 
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {selectedGrievance.status}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-1">Spoken Grievance</h3>
-                    <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                      "{selectedGrievance.content}"
-                    </p>
-                    {selectedGrievance.translated_content && (
-                      <p className="text-[11px] text-slate-500 mt-1 italic">
-                        {selectedGrievance.translated_content}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Audio Playback button */}
-                  <div className="flex items-center gap-2">
+                  {/* Header with tags and close X */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800">
+                        #{selectedGrievance.id} · {selectedGrievance.category}
+                      </span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        selectedGrievance.status === 'Resolved' 
+                          ? 'bg-emerald-100 text-emerald-800' 
+                          : selectedGrievance.status === 'In Progress' 
+                          ? 'bg-amber-100 text-amber-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {selectedGrievance.status}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        Score: {selectedGrievance.urgency_score}/100
+                      </span>
+                    </div>
                     <button
-                      onClick={() => playSpokenAudio(selectedGrievance.content)}
-                      className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 hover:bg-blue-100"
+                      onClick={() => setSelectedGrievance(null)}
+                      className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                      title="Close Panel"
                     >
-                      <Volume2 size={14} /> Listen Spoken Note
+                      <X size={18} />
                     </button>
-                    <span className="text-[11px] text-slate-400">
-                      Urgency Score: {selectedGrievance.urgency_score}/100
-                    </span>
                   </div>
 
-                  {/* Before & After Photo Proof */}
+                  {/* Before & After Proof-of-Work Photo Card */}
                   <div>
                     <span className="text-[11px] font-bold text-slate-700 uppercase block mb-1.5">
                       Before & After Proof-of-Work
@@ -966,34 +1034,70 @@ export const App: React.FC = () => {
                       </div>
                     </div>
                     {selectedGrievance.resolver_note && (
-                      <p className="text-[11px] text-emerald-800 bg-emerald-50 p-2 rounded-lg mt-2 border border-emerald-200">
-                        <strong>Technician Note:</strong> {selectedGrievance.resolver_note}
+                      <p className="text-[11px] text-emerald-800 bg-emerald-50 p-2.5 rounded-xl mt-2 border border-emerald-200">
+                        <strong>Technician Resolution Note:</strong> {selectedGrievance.resolver_note}
                       </p>
                     )}
                   </div>
 
-                  {/* Spoken Upvote ("Me Too") Section */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <button
-                      onClick={() => handleUpvote(selectedGrievance.id)}
-                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-                    >
-                      <ArrowUpCircle size={16} />
-                      Voice Upvote ("Confirm Issue") • {selectedGrievance.upvotes_count} Upvotes
-                    </button>
-                    <p className="text-[10px] text-slate-400 text-center mt-1">
-                      Increases ticket priority without adding duplicate pins.
+                  {/* Spoken Grievance Quote & Auto-Translation */}
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-900 mb-1">Spoken Grievance Voice Transcript</h3>
+                    <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
+                      "{selectedGrievance.content}"
                     </p>
+                    {selectedGrievance.translated_content && (
+                      <p className="text-[11px] text-slate-500 mt-1.5 italic bg-blue-50/50 p-2 rounded-lg border border-blue-100">
+                        {selectedGrievance.translated_content}
+                      </p>
+                    )}
                   </div>
+
+                  {/* Audio Playback button */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => playSpokenAudio(selectedGrievance.content)}
+                      className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:bg-blue-100 transition-colors cursor-pointer"
+                    >
+                      <Volume2 size={14} /> Listen Spoken Note
+                    </button>
+                    {selectedGrievance.landmarks && (
+                      <span className="text-[11px] text-slate-500 truncate max-w-[160px]">
+                        📍 {selectedGrievance.landmarks}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Assigned Department / Resolver Routing */}
+                  {selectedGrievance.assigned_resolver && (
+                    <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Assigned Dispatch Desk</span>
+                      <div className="font-semibold text-slate-800">{selectedGrievance.assigned_resolver}</div>
+                      {selectedGrievance.escalation_contact && (
+                        <div className="text-[11px] text-slate-500">
+                          Escalation: <strong className="text-slate-700">{selectedGrievance.escalation_contact}</strong>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
-                  <MapPin size={32} className="text-slate-300 mb-2" />
-                  <p className="text-xs font-semibold text-slate-600">No Grievance Selected</p>
-                  <p className="text-[11px] mt-1">Tap any pin on the map to review spoken details, Before/After photos, and add your voice upvote.</p>
+
+                {/* Spoken Upvote ("Me Too") Section */}
+                <div className="pt-3 border-t border-slate-100 mt-4">
+                  <button
+                    onClick={() => handleUpvote(selectedGrievance.id)}
+                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  >
+                    <ArrowUpCircle size={16} />
+                    Voice Upvote ("Confirm Issue") • {selectedGrievance.upvotes_count} Upvotes
+                  </button>
+                  <p className="text-[10px] text-slate-400 text-center mt-1">
+                    Increases ticket priority without adding duplicate pins.
+                  </p>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+
           </div>
         )}
 
