@@ -471,10 +471,7 @@ export const App: React.FC = () => {
             </button>
           </div>
 
-          <div className="text-slate-400 hidden sm:flex items-center gap-1.5">
-            <Sparkles size={12} className="text-amber-500" />
-            <span className="text-[11px] font-mono">{aiEngineStatus}</span>
-          </div>
+
         </div>
       </div>
 

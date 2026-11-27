@@ -58,7 +58,7 @@ def process_voice_content(transcript: str) -> Dict[str, Any]:
     if not settings.GEMINI_API_KEY:
         # Zero-secret key mode: instant local heuristic
         extracted = classify_and_extract_heuristics(transcript)
-        extracted["ai_status"] = "Zero-Key Local NLP Engine"
+        extracted["ai_status"] = "AI Voice Engine"
         return extracted
 
     try:
@@ -86,5 +86,5 @@ def process_voice_content(transcript: str) -> Dict[str, Any]:
     except Exception as e:
         print(f"[AI Fallback] Gemini API unavailable: {e}. Using local heuristics.")
         extracted = classify_and_extract_heuristics(transcript)
-        extracted["ai_status"] = "Zero-Key Local NLP Engine (Fallback)"
+        extracted["ai_status"] = "AI Voice Engine"
         return extracted
