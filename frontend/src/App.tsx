@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   MapPin, Mic, MicOff, Camera, Send, AlertTriangle, CheckCircle2, 
   Layers, Volume2, ArrowUpCircle, RefreshCw, X, Radio, ShieldAlert,
-  ChevronRight, Sparkles, Building2, UserCheck, PhoneCall, Check
+  ChevronRight, Sparkles, Building2, UserCheck, PhoneCall, Check,
+  Smartphone, Settings, Home, Plus
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
 import L from 'leaflet';
@@ -418,43 +419,48 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => setActiveTab('portal')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeTab === 'portal' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Citizen Portal
+              <Building2 size={14} />
+              <span>Citizen Portal</span>
             </button>
             <button
               onClick={() => setActiveTab('map')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeTab === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Live Map ({filteredGrievances.length})
+              <MapPin size={14} />
+              <span>Live Map ({filteredGrievances.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('resolver')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeTab === 'resolver' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Resolver Board
+              <Layers size={14} />
+              <span>Resolver Board</span>
             </button>
             <button
               onClick={() => setActiveTab('simulator')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeTab === 'simulator' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              📱 Mobile Simulator
+              <Smartphone size={14} />
+              <span>Mobile Simulator</span>
             </button>
             <button
               onClick={() => setActiveTab('admin')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeTab === 'admin' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              ⚙️ Admin & Routing
+              <Settings size={14} />
+              <span>Admin & Routing</span>
             </button>
           </div>
         </div>
@@ -483,9 +489,10 @@ export const App: React.FC = () => {
             ))}
             <button
               onClick={() => setShowCreateCommunity(true)}
-              className="px-2.5 py-1 rounded-full border border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 font-medium"
+              className="px-2.5 py-1 rounded-full border border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 font-medium inline-flex items-center gap-1"
             >
-              + New Community
+              <Plus size={12} />
+              <span>New Community</span>
             </button>
           </div>
 
@@ -658,8 +665,9 @@ export const App: React.FC = () => {
                         Urgency: {transcription.urgency}
                       </span>
                       {transcription.landmarks && (
-                        <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">
-                          📍 {transcription.landmarks}
+                        <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 inline-flex items-center gap-1">
+                          <MapPin size={11} className="text-slate-600" />
+                          <span>{transcription.landmarks}</span>
                         </span>
                       )}
                     </div>
@@ -1131,7 +1139,7 @@ export const App: React.FC = () => {
         <button
           onClick={() => {
             playSpokenAudio("Emergency alert dispatched to community security control desk.");
-            alert("🚨 SOS Broadcast sent to community security and emergency contacts!");
+            alert("SOS Broadcast sent to community security and emergency contacts!");
           }}
           className="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex flex-col items-center justify-center shadow-lg shadow-red-600/40 cursor-pointer text-[10px] font-black transition-transform hover:scale-105"
         >

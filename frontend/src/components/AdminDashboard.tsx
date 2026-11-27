@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, Lock, LogOut, Plus, Trash2, Edit3, CheckCircle2, 
   AlertTriangle, Phone, Clock, ArrowRight, UserCheck, RefreshCw, 
-  Layers, Users, Sliders
+  Layers, Users, Sliders, X
 } from 'lucide-react';
 import api from '../services/api';
 import { Community, Grievance } from '../types';
@@ -401,7 +401,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Configure Routing Rule</h3>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">
-                ✕
+                <X size={18} />
               </button>
             </div>
             
