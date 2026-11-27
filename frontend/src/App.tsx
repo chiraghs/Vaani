@@ -487,13 +487,6 @@ export const App: React.FC = () => {
                 {c.name}
               </button>
             ))}
-            <button
-              onClick={() => setShowCreateCommunity(true)}
-              className="px-2.5 py-1 rounded-full border border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 font-medium inline-flex items-center gap-1"
-            >
-              <Plus size={12} />
-              <span>New Community</span>
-            </button>
           </div>
 
 
@@ -1054,8 +1047,13 @@ export const App: React.FC = () => {
           <AdminDashboard
             communities={communities}
             selectedCommunity={selectedCommunity}
+            onSelectCommunity={(c) => {
+              setSelectedCommunity(c);
+              setGpsCoords([c.latitude, c.longitude]);
+            }}
             grievances={grievances}
             onRefreshData={fetchGrievances}
+            onOpenCreateCommunity={() => setShowCreateCommunity(true)}
           />
         )}
       </main>

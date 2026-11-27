@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, Lock, LogOut, Plus, Trash2, Edit3, CheckCircle2, 
   AlertTriangle, Phone, Clock, ArrowRight, UserCheck, RefreshCw, 
-  Layers, Users, Sliders, X
+  Layers, Users, Sliders, X, Building2
 } from 'lucide-react';
 import api from '../services/api';
 import { Community, Grievance } from '../types';
@@ -22,15 +22,19 @@ export interface RoutingRule {
 interface AdminDashboardProps {
   communities: Community[];
   selectedCommunity: Community | null;
+  onSelectCommunity?: (community: Community) => void;
   grievances: Grievance[];
   onRefreshData: () => void;
+  onOpenCreateCommunity?: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   communities,
   selectedCommunity,
+  onSelectCommunity,
   grievances,
   onRefreshData,
+  onOpenCreateCommunity,
 }) => {
   // Auth state
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -229,6 +233,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {onOpenCreateCommunity && (
+            <button
+              onClick={onOpenCreateCommunity}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              <Plus size={15} /> Launch New Community
+            </button>
+          )}
           <button
             onClick={() => setShowAddModal(true)}
             className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
@@ -242,6 +254,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <LogOut size={14} /> Log out
           </button>
         </div>
+      </div>
+
+      {/* Community Jurisdictions Management */}
+      <div className="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 border border-slate-200">
+        <div className="flex items-center gap-2 overflow-x-auto py-1">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+            <Building2 size={14} className="text-blue-600" /> Active Jurisdiction:
+          </span>
+          {communities.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => onSelectCommunity?.(c)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                selectedCommunity?.id === c.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {c.name} ({c.category})
+            </button>
+          ))}
+        </div>
+        {onOpenCreateCommunity && (
+          <button
+            onClick={onOpenCreateCommunity}
+            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer whitespace-nowrap"
+          >
+            <Plus size={14} /> New Community Desk
+          </button>
+        )}
       </div>
 
       {/* Analytics Counter Grid */}
