@@ -470,7 +470,7 @@ export const App: React.FC = () => {
       <div className="bg-white border-b border-slate-100 px-4 py-2">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 overflow-x-auto py-1">
-            <span className="text-slate-400 font-medium">Community:</span>
+            <span className="text-slate-400 font-medium">Demo Community:</span>
             {communities.map((c) => (
               <button
                 key={c.id}
