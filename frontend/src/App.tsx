@@ -8,6 +8,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-le
 import L from 'leaflet';
 import api from './services/api';
 import { Community, Grievance, VoiceTranscription } from './types';
+import SimulatorTab from './components/SimulatorTab';
 
 // Fix Leaflet marker icons
 const createCustomIcon = (category: string, urgency: string) => {
@@ -40,7 +41,7 @@ const MapController: React.FC<{ center: [number, number]; zoom?: number }> = ({ 
 
 export const App: React.FC = () => {
   // Navigation & View Mode
-  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver'>('portal');
+  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver' | 'simulator'>('portal');
   const [communities, setCommunities] = useState<Community[]>([]);
   const [selectedCommunity, setSelectedCommunity] = useState<Community | null>(null);
   const [showCreateCommunity, setShowCreateCommunity] = useState(false);
@@ -437,6 +438,14 @@ export const App: React.FC = () => {
               }`}
             >
               Resolver Board
+            </button>
+            <button
+              onClick={() => setActiveTab('simulator')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'simulator' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              📱 Mobile Simulator
             </button>
           </div>
         </div>
@@ -1008,6 +1017,17 @@ export const App: React.FC = () => {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* VIEW 4: MOBILE SIMULATOR */}
+        {/* ======================================================== */}
+        {activeTab === 'simulator' && (
+          <SimulatorTab
+            communities={communities}
+            selectedCommunity={selectedCommunity}
+            onGrievanceCreated={fetchGrievances}
+          />
         )}
       </main>
 
