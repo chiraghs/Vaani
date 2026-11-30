@@ -31,6 +31,9 @@
 
 ### Slide 1: Cover Slide
 - **Title**: Vaani
+- **Primary Hook**: 🚀 **"Have Your Own Community Civic Public Grievances Application in 30 Seconds"**
+  - **Instant Self-Serve Deployment**: Any Apartment RWA, University Campus, Industrial Tech Park, or Municipal Ward launches its own customized civic desk in under a minute.
+  - **Zero-Code Configuration**: Set up jurisdiction boundaries, custom department routing matrices, and category SLA timers via voice commands or UI.
 - **Tagline**: Universal Voice-First Civic Grievance & Autonomous Resolution Network
 - **Core Pillars**: Decentralized Voice Ingestion • Autonomous Spatial Deduplication (<80m) • Verifiable Proof-of-Work • Zero-Secret Architecture
 - **Tech Stack**: React 18, TypeScript, Tailwind CSS, Leaflet GIS, FastAPI, Python 3.12, Dual SQLite/PostgreSQL Engine, Web Speech API, Gemini 1.5 Flash Fallback.

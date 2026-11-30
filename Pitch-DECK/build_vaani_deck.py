@@ -104,55 +104,91 @@ def build_deck():
     bg.fill.fore_color.rgb = RGBColor(15, 23, 42)
     bg.line.fill.background()
 
-    tb = s1.shapes.add_textbox(Inches(1.5), Inches(1.3), Inches(10.333), Inches(4.8))
-    tf = tb.text_frame
-    tf.word_wrap = True
+    # Top Title Block
+    tb_top = s1.shapes.add_textbox(Inches(1.5), Inches(0.85), Inches(10.333), Inches(2.4))
+    tf_top = tb_top.text_frame
+    tf_top.word_wrap = True
 
-    p = tf.paragraphs[0]
+    p = tf_top.paragraphs[0]
     p.text = "CIVIC INFRASTRUCTURE & COMMUNITY GOVERNANCE TRACK • OFFICIAL PITCH DECK"
     p.font.name = FONT_NAME
-    p.font.size = Pt(11)
+    p.font.size = Pt(10.5)
     p.font.bold = True
     p.font.color.rgb = RGBColor(245, 158, 11)
 
-    p = tf.add_paragraph()
+    p = tf_top.add_paragraph()
     p.text = "Vaani"
     p.font.name = FONT_NAME
-    p.font.size = Pt(56)
+    p.font.size = Pt(50)
     p.font.bold = True
     p.font.color.rgb = RGBColor(255, 255, 255)
 
-    p = tf.add_paragraph()
+    p = tf_top.add_paragraph()
     p.text = "Universal Voice-First Civic Grievance & Autonomous Resolution Network"
     p.font.name = FONT_NAME
-    p.font.size = Pt(20)
+    p.font.size = Pt(18)
     p.font.bold = True
     p.font.color.rgb = RGBColor(226, 232, 240)
 
-    p = tf.add_paragraph()
+    # Highlight Callout Box: "Have Your Own Community Civic Public Grievances Application"
+    callout = s1.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(1.5), Inches(3.35), Inches(10.333), Inches(1.2)
+    )
+    callout.fill.solid()
+    callout.fill.fore_color.rgb = RGBColor(30, 41, 59)
+    callout.line.color.rgb = RGBColor(56, 189, 248)
+    callout.line.width = Pt(1.5)
+
+    c_tf = callout.text_frame
+    c_tf.word_wrap = True
+    c_tf.margin_left = Inches(0.3)
+    c_tf.margin_right = Inches(0.3)
+    c_tf.margin_top = Inches(0.18)
+    c_tf.margin_bottom = Inches(0.18)
+
+    cp1 = c_tf.paragraphs[0]
+    cp1.text = "🚀 HAVE YOUR OWN COMMUNITY CIVIC PUBLIC GRIEVANCES APPLICATION IN 30 SECONDS"
+    cp1.font.name = FONT_NAME
+    cp1.font.size = Pt(13)
+    cp1.font.bold = True
+    cp1.font.color.rgb = RGBColor(56, 189, 248)
+
+    cp2 = c_tf.add_paragraph()
+    cp2.text = "Instant Self-Serve Deployment for Apartment RWAs, University Campuses, Tech Parks & Municipal Wards"
+    cp2.font.name = FONT_NAME
+    cp2.font.size = Pt(11)
+    cp2.font.color.rgb = RGBColor(226, 232, 240)
+
+    # Bottom Pillars & Tech Stack
+    tb_bot = s1.shapes.add_textbox(Inches(1.5), Inches(4.75), Inches(10.333), Inches(1.8))
+    tf_bot = tb_bot.text_frame
+    tf_bot.word_wrap = True
+
+    p = tf_bot.paragraphs[0]
     p.text = (
         "Decentralized Voice Ingestion • Autonomous Spatial Deduplication (<80m) • "
         "Verifiable Proof-of-Work • Zero-Secret Architecture"
     )
     p.font.name = FONT_NAME
-    p.font.size = Pt(13)
+    p.font.size = Pt(12)
     p.font.color.rgb = RGBColor(148, 163, 184)
 
-    p = tf.add_paragraph()
+    p = tf_bot.add_paragraph()
     p.text = (
         "Stack: React 18 • TypeScript • Tailwind • Leaflet GIS • FastAPI • Python 3.12 • "
         "SQLite Edge / Cloud PostgreSQL • Web Speech API • Gemini 1.5 Flash Fallback"
     )
     p.font.name = FONT_NAME
-    p.font.size = Pt(11)
+    p.font.size = Pt(10.5)
     p.font.color.rgb = RGBColor(100, 116, 139)
 
-    tb_foot = s1.shapes.add_textbox(Inches(1.5), Inches(6.6), Inches(10.333), Inches(0.5))
+    tb_foot = s1.shapes.add_textbox(Inches(1.5), Inches(6.7), Inches(10.333), Inches(0.4))
     tf_foot = tb_foot.text_frame
     p_foot = tf_foot.paragraphs[0]
     p_foot.text = "Team: Vaani Core  •  Lead: Chirag H S  •  Repository: chiraghs/Vaani  •  Slide 1 of 11"
     p_foot.font.name = FONT_NAME
-    p_foot.font.size = Pt(10)
+    p_foot.font.size = Pt(9.5)
     p_foot.font.color.rgb = RGBColor(148, 163, 184)
 
     # -------------------------------------------------------------------------
