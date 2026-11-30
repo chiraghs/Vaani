@@ -13,6 +13,14 @@ import SimulatorTab from './components/SimulatorTab';
 import AdminDashboard from './components/AdminDashboard';
 
 // Fix Leaflet marker icons
+const CARTO_KEY = (import.meta as any).env?.VITE_CARTO_KEY || '';
+const MAP_TILE_URL = CARTO_KEY
+  ? `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?api_key=${CARTO_KEY}`
+  : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const MAP_ATTRIBUTION = CARTO_KEY
+  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
 const createCustomIcon = (category: string, urgency: string) => {
   let color = '#2563eb'; // blue for water
   if (category === 'Roads') color = '#ea580c'; // orange
@@ -869,11 +877,11 @@ export const App: React.FC = () => {
             <MapContainer
               center={mapCenterCoords}
               zoom={14}
-              className="w-full h-full"
+              className="w-full h-full civic-map-canvas"
             >
               <TileLayer 
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
+                attribution={MAP_ATTRIBUTION}
+                url={MAP_TILE_URL} 
               />
               <MapController center={mapCenterCoords} />
 
