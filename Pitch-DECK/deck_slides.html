@@ -6,6 +6,11 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap');
     
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -240,9 +245,22 @@
     }
 
     @media print {
-      body { background: white; padding: 0; }
-      .slide { box-shadow: none; border-radius: 0; page-break-after: always; width: 100vw; height: 100vh; }
-      .controls { display: none; }
+      body {
+        background: white;
+        padding: 0;
+        margin: 0;
+        gap: 0;
+      }
+      .slide {
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+        page-break-inside: avoid;
+        width: 1280px;
+        height: 720px;
+        margin: 0;
+      }
+      .controls { display: none !important; }
     }
   </style>
 </head>
