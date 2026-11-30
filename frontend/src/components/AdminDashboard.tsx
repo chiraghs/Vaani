@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, Lock, LogOut, Plus, Trash2, Edit3, CheckCircle2, 
   AlertTriangle, Phone, Clock, ArrowRight, UserCheck, RefreshCw, 
-  Layers, Users, Sliders, X, Building2
+  Layers, Users, Sliders, X, Building2, Mic, MicOff, Sparkles, Send,
+  Volume2, ShieldAlert
 } from 'lucide-react';
 import api from '../services/api';
 import { Community, Grievance } from '../types';
@@ -60,6 +61,71 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [formPhone, setFormPhone] = useState('+91 9845012345');
   const [formEscalation, setFormEscalation] = useState('RWA President / Ward Councillor');
   const [formHours, setFormHours] = useState(24);
+
+  // Voice Admin Command Studio State
+  const [adminVoiceCmd, setAdminVoiceCmd] = useState('');
+  const [isExecutingVoiceCmd, setIsExecutingVoiceCmd] = useState(false);
+  const [voiceCmdFeedback, setVoiceCmdFeedback] = useState<{
+    action: string;
+    success: boolean;
+    message: string;
+    community?: any;
+    rule?: any;
+  } | null>(null);
+  const [isListeningAdminVoice, setIsListeningAdminVoice] = useState(false);
+
+  const handleExecuteVoiceCommand = async (cmdText: string) => {
+    if (!cmdText.trim()) return;
+    setIsExecutingVoiceCmd(true);
+    setVoiceCmdFeedback(null);
+    try {
+      const res = await api.post('/voice-admin/command', { command: cmdText });
+      setVoiceCmdFeedback(res.data);
+      if (res.data.success) {
+        if (res.data.action === 'CREATE_COMMUNITY' || res.data.action === 'ESCALATE_OVERDUE') {
+          onRefreshData();
+        }
+        if (res.data.action === 'CONFIGURE_ROUTING') {
+          fetchRules();
+        }
+      }
+    } catch (err: any) {
+      setVoiceCmdFeedback({
+        action: 'ERROR',
+        success: false,
+        message: err.response?.data?.detail || 'Failed to execute voice admin command.'
+      });
+    } finally {
+      setIsExecutingVoiceCmd(false);
+    }
+  };
+
+  const handleStartAdminVoice = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      setIsListeningAdminVoice(true);
+      recognition.onstart = () => setIsListeningAdminVoice(true);
+      recognition.onend = () => setIsListeningAdminVoice(false);
+      recognition.onerror = () => setIsListeningAdminVoice(false);
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setAdminVoiceCmd(transcript);
+        handleExecuteVoiceCommand(transcript);
+      };
+      recognition.start();
+    } else {
+      // Fallback: prompt sample
+      const sample = "Water tickets Engineer Ramesh ko bhejo with 4 hours SLA";
+      setAdminVoiceCmd(sample);
+      handleExecuteVoiceCommand(sample);
+    }
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -254,6 +320,112 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <LogOut size={14} /> Log out
           </button>
         </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* VOICE-DRIVEN ADMIN COMMAND STUDIO */}
+      {/* ======================================================== */}
+      <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md space-y-3.5 border border-indigo-700/50">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/30 flex items-center justify-center text-indigo-300">
+              <Sparkles size={16} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold tracking-wide flex items-center gap-1.5">
+                Voice-Driven Admin Command Studio
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/40 text-indigo-200 uppercase">
+                  Voice App Builder
+                </span>
+              </h3>
+              <p className="text-[11px] text-slate-300">
+                Speak natural commands to provision community desks, configure category resolvers, and audit SLAs.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleStartAdminVoice}
+            disabled={isExecutingVoiceCmd}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm ${
+              isListeningAdminVoice
+                ? 'bg-red-500 text-white animate-pulse'
+                : 'bg-white text-indigo-950 hover:bg-indigo-50'
+            }`}
+          >
+            {isListeningAdminVoice ? <MicOff size={15} /> : <Mic size={15} />}
+            {isListeningAdminVoice ? 'Listening...' : 'Speak Admin Command'}
+          </button>
+        </div>
+
+        {/* Quick Command Chips */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="text-[10px] font-semibold text-indigo-300 uppercase tracking-wider">Try Voice Commands:</span>
+          {[
+            { label: 'Water Routing 4h', cmd: 'Water tickets Engineer Ramesh ko bhejo with 4 hours SLA' },
+            { label: 'Create Tech Park Desk', cmd: 'Create community desk Palm Heights category Tech Park' },
+            { label: 'Escalate Overdue SLAs', cmd: 'Overdue tickets escalate karo' }
+          ].map((sample, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setAdminVoiceCmd(sample.cmd);
+                handleExecuteVoiceCommand(sample.cmd);
+              }}
+              disabled={isExecutingVoiceCmd}
+              className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-indigo-100 rounded-lg text-[11px] font-medium border border-white/15 transition-all cursor-pointer"
+            >
+              {sample.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Manual Input Bar */}
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={adminVoiceCmd}
+            onChange={(e) => setAdminVoiceCmd(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleExecuteVoiceCommand(adminVoiceCmd);
+              }
+            }}
+            placeholder="Type or speak: 'Route Waste to Health Inspector with 8 hours SLA'..."
+            className="flex-1 px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+          />
+          <button
+            type="button"
+            onClick={() => handleExecuteVoiceCommand(adminVoiceCmd)}
+            disabled={isExecutingVoiceCmd || !adminVoiceCmd.trim()}
+            className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+          >
+            {isExecutingVoiceCmd ? <RefreshCw size={13} className="animate-spin" /> : <Send size={13} />}
+            Execute
+          </button>
+        </div>
+
+        {/* Live Execution Feedback */}
+        {voiceCmdFeedback && (
+          <div className={`p-3 rounded-xl text-xs font-medium border animate-in fade-in ${
+            voiceCmdFeedback.success
+              ? 'bg-emerald-950/80 text-emerald-200 border-emerald-700/60'
+              : 'bg-red-950/80 text-red-200 border-red-700/60'
+          }`}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-bold uppercase tracking-wider text-[10px] opacity-80">
+                Action: {voiceCmdFeedback.action}
+              </span>
+              <span className="text-[10px] font-bold">
+                {voiceCmdFeedback.success ? '✓ Executed Successfully' : '✗ Execution Failed'}
+              </span>
+            </div>
+            <p className="leading-relaxed">{voiceCmdFeedback.message}</p>
+          </div>
+        )}
       </div>
 
       {/* Community Jurisdictions Management */}

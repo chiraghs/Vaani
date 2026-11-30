@@ -13,9 +13,16 @@ from app.schemas import (
     GrievanceCreate, GrievanceResponse,
     VoiceTranscriptionResponse,
     UpvoteRequest, ResolverUpdateRequest,
-    AdminLoginRequest, AdminLoginResponse
+    AdminLoginRequest, AdminLoginResponse,
+    PinInquiryRequest, PinInquiryResponse,
+    VoiceAdminRequest, MultiIntentAnalyzeRequest
 )
 from app.services.voice_service import process_voice_content
+from app.services.deduplication_service import DeduplicationService
+from app.services.multi_intent_service import MultiIntentService
+from app.services.answerable_pin_service import AnswerablePinService
+from app.services.voice_admin_service import VoiceAdminService
+from app.services.escalation_service import EscalationService
 from app.core.config import settings
 
 router = APIRouter()
@@ -206,6 +213,27 @@ async def submit_grievance(
     final_urgency = urgency or ai_metrics["urgency"]
     final_landmarks = landmarks or ai_metrics["landmarks"]
 
+    # Spatial & Semantic Deduplication: Check if active ticket exists nearby (within 80m)
+    if latitude is not None and longitude is not None:
+        duplicate_match = DeduplicationService.find_duplicate_master(
+            db=db,
+            community_id=community_id,
+            category=final_category,
+            lat=latitude,
+            lon=longitude,
+            radius_meters=80.0
+        )
+        if duplicate_match:
+            master_ticket, distance_m = duplicate_match
+            DeduplicationService.attach_as_duplicate_witness(
+                db=db,
+                master=master_ticket,
+                witness_content=content,
+                witness_phone=citizen_phone,
+                distance_meters=distance_m
+            )
+            return master_ticket
+
     # Match Routing Rule to find assigned resolver & escalation authority
     rule = db.query(RoutingRule).filter(
         RoutingRule.community_id == community_id,
@@ -254,6 +282,7 @@ def upvote_grievance(id: int, payload: UpvoteRequest, db: Session = Depends(get_
     db.refresh(gr)
     return gr
 
+
 @router.patch("/grievances/{id}/resolve", response_model=GrievanceResponse)
 async def update_resolver_status(
     id: int,
@@ -283,3 +312,49 @@ async def update_resolver_status(
     db.commit()
     db.refresh(gr)
     return gr
+
+
+# ----------------- ADVANCED ROADMAP ENDPOINTS (SOLID SERVICES) -----------------
+
+@router.post("/grievances/{id}/ask", response_model=PinInquiryResponse)
+def ask_grievance_inquiry(id: int, payload: PinInquiryRequest, db: Session = Depends(get_db)):
+    """Conversational Answerable Pin: Answers citizen voice/text queries regarding ticket SLA, progress, and resolvers."""
+    gr = db.query(Grievance).filter(Grievance.id == id).first()
+    if not gr:
+        raise HTTPException(status_code=404, detail="Grievance pin not found")
+
+    rule = db.query(RoutingRule).filter(
+        RoutingRule.community_id == gr.community_id,
+        RoutingRule.category == gr.category,
+        RoutingRule.is_active == True
+    ).first()
+
+    return AnswerablePinService.answer_inquiry(
+        grievance=gr,
+        routing_rule=rule,
+        question=payload.question
+    )
+
+
+@router.post("/voice-admin/command")
+def execute_voice_admin_command(payload: VoiceAdminRequest, db: Session = Depends(get_db)):
+    """Voice-Driven Admin Command Studio: Provisions desks, routes categories, and audits SLAs from speech."""
+    return VoiceAdminService.execute_spoken_command(db=db, command_text=payload.command)
+
+
+@router.post("/grievances/escalate-overdue")
+def escalate_overdue_grievances(community_id: Optional[int] = None, db: Session = Depends(get_db)):
+    """Dynamic Escalation Engine: Automatically audits open tickets against SLA hours and advances overdue ones."""
+    escalated = EscalationService.check_and_escalate_overdue_grievances(db=db, community_id=community_id)
+    return {
+        "status": "success",
+        "count": len(escalated),
+        "escalated_tickets": escalated
+    }
+
+
+@router.post("/nlp/multi-intent")
+def analyze_multi_intent(payload: MultiIntentAnalyzeRequest):
+    """Multi-Intent Decomposition: Decomposes complex compound civic complaints into separate sub-intents."""
+    return MultiIntentService.decompose_intents(payload.text)
+

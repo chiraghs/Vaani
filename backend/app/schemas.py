@@ -97,3 +97,26 @@ class AdminLoginResponse(BaseModel):
     role: str
     name: str
     token: str
+
+class PinInquiryRequest(BaseModel):
+    question: str
+
+class PinInquiryResponse(BaseModel):
+    grievance_id: int
+    status: str
+    category: str
+    assigned_resolver: str
+    escalation_contact: str
+    sla_hours: int
+    elapsed_hours: float
+    remaining_hours: float
+    answer_en: str
+    answer_hi: str
+    voice_synthesis_text: str
+
+class VoiceAdminRequest(BaseModel):
+    command: str
+
+class MultiIntentAnalyzeRequest(BaseModel):
+    text: str
+

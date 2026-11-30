@@ -91,6 +91,25 @@ export const App: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [offlineQueueCount, setOfflineQueueCount] = useState(0);
 
+  // Conversational Answerable Pin State (Answerable Map)
+  const [pinQuestion, setPinQuestion] = useState('');
+  const [pinAnswer, setPinAnswer] = useState<{
+    answer_en: string;
+    answer_hi: string;
+    remaining_hours: number;
+    sla_hours: number;
+    status: string;
+    assigned_resolver: string;
+  } | null>(null);
+  const [isAskingPin, setIsAskingPin] = useState(false);
+
+  // Multi-Intent state
+  const [multiIntentInfo, setMultiIntentInfo] = useState<{
+    has_multiple_intents: boolean;
+    count: number;
+    intents: Array<{ category: string; segment_text?: string; translated_text?: string }>;
+  } | null>(null);
+
   // Audio feedback & media recorder refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -264,12 +283,14 @@ export const App: React.FC = () => {
       setTranscription(res.data);
       setIssueDescription(res.data.transcript);
       setAiEngineStatus(res.data.ai_status);
+      checkMultiIntent(res.data.transcript);
 
       // Spoken confirmation feedback
       playSpokenAudio(`${res.data.landmarks || 'Aapki location'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
     } catch (err) {
       console.warn('Transcription error, using local fallback:', err);
       setIssueDescription(capturedText);
+      checkMultiIntent(capturedText);
     } finally {
       setIsTranscribing(false);
     }
@@ -286,12 +307,52 @@ export const App: React.FC = () => {
         setTranscription(res.data);
         setIssueDescription(sampleText);
         setAiEngineStatus(res.data.ai_status);
+        checkMultiIntent(sampleText);
         playSpokenAudio(`${res.data.landmarks || '100 Feet Road'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
       } catch (err) {
         setIssueDescription(sampleText);
+        checkMultiIntent(sampleText);
       }
       setIsTranscribing(false);
     }, 1200);
+  };
+
+  useEffect(() => {
+    setPinAnswer(null);
+    setPinQuestion('');
+  }, [selectedGrievance]);
+
+  const handleAskPinInquiry = async (questionText: string) => {
+    if (!selectedGrievance || !questionText.trim()) return;
+    setIsAskingPin(true);
+    try {
+      const res = await api.post(`/grievances/${selectedGrievance.id}/ask`, {
+        question: questionText
+      });
+      setPinAnswer(res.data);
+      playSpokenAudio(res.data.answer_en);
+    } catch (err) {
+      console.error('Failed to answer pin inquiry:', err);
+    } finally {
+      setIsAskingPin(false);
+    }
+  };
+
+  const checkMultiIntent = async (text: string) => {
+    if (!text || text.length < 15) {
+      setMultiIntentInfo(null);
+      return;
+    }
+    try {
+      const res = await api.post('/nlp/multi-intent', { text });
+      if (res.data.has_multiple_intents) {
+        setMultiIntentInfo(res.data);
+      } else {
+        setMultiIntentInfo(null);
+      }
+    } catch (e) {
+      console.warn('Multi-intent check:', e);
+    }
   };
 
   // Submission handler (Online + Offline Queue Support)
@@ -634,6 +695,7 @@ export const App: React.FC = () => {
                         { label: 'No Streetlight', text: 'Ring Road bus stop aur underpass ke paas saari street lights band hain, raat ko pura andhera rehta hai.' },
                         { label: 'Broken Footpath', text: 'Govt School ke samne footpath poora toota hua hai, pedestrian aur bachon ko heavy traffic road pe chalna pad raha hai.' },
                         { label: 'Stray Dogs', text: 'Metro station Gate 2 ke paas 8-10 street dogs ka aggressive pack hai, delivery boys aur bikers ko chase kar raha hai.' },
+                        { label: '⚡ Multi-Intent Demo', text: '100 Feet Road pe bohot gehra pothole hai aur streetlight bhi band hai, raat ko accident hone ka khatra hai.' },
                       ].map((demo, idx) => (
                         <button
                           key={idx}
@@ -641,6 +703,7 @@ export const App: React.FC = () => {
                           onClick={async () => {
                             setIssueDescription(demo.text);
                             setIsTranscribing(true);
+                            checkMultiIntent(demo.text);
                             try {
                               const fd = new FormData();
                               fd.append('text_content', demo.text);
@@ -661,6 +724,21 @@ export const App: React.FC = () => {
                       ))}
                     </div>
                   </div>
+
+                  {/* Multi-Intent Decomposition Alert */}
+                  {multiIntentInfo && multiIntentInfo.has_multiple_intents && (
+                    <div className="mb-3 p-2.5 bg-purple-50 border border-purple-200 rounded-xl flex items-center justify-between text-xs text-purple-900 animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold uppercase tracking-wider text-[10px] bg-purple-200 text-purple-800 px-2 py-0.5 rounded-full">
+                          Multi-Intent Decomposed ({multiIntentInfo.count})
+                        </span>
+                        <span>
+                          Distinct issues recognized: <strong>{multiIntentInfo.intents.map(i => i.category).join(' & ')}</strong>
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-purple-600 font-semibold">Auto-Linked</span>
+                    </div>
+                  )}
 
                   {/* Pulsing Voice Recorder Banner */}
                   <div 
@@ -1088,6 +1166,100 @@ export const App: React.FC = () => {
                       )}
                     </div>
                   )}
+
+                  {/* ======================================================== */}
+                  {/* CONVERSATIONAL ANSWERABLE PIN INQUIRIES */}
+                  {/* ======================================================== */}
+                  <div className="p-3 bg-gradient-to-br from-indigo-50/70 via-blue-50/50 to-purple-50/40 rounded-xl border border-indigo-200/80 shadow-xs space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles size={14} className="text-indigo-600 animate-pulse" />
+                        <span className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
+                          Ask This Pin (Answerable Map)
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100/70 px-2 py-0.5 rounded-full">
+                        AI Conversational
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-indigo-900/80 leading-snug">
+                      Ask any question about SLA, technician progress, or resolution ETA.
+                    </p>
+
+                    {/* Quick Question Chips */}
+                    <div className="flex flex-wrap gap-1">
+                      {[
+                        "Kab tak theek hoga?",
+                        "Resolver kaun hai?",
+                        "Status update kya hai?"
+                      ].map((q, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setPinQuestion(q);
+                            handleAskPinInquiry(q);
+                          }}
+                          disabled={isAskingPin}
+                          className="px-2 py-1 bg-white hover:bg-indigo-600 hover:text-white text-indigo-900 border border-indigo-200 rounded-lg text-[10px] font-medium transition-all shadow-xs cursor-pointer"
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Input box */}
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={pinQuestion}
+                        onChange={(e) => setPinQuestion(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAskPinInquiry(pinQuestion);
+                          }
+                        }}
+                        placeholder="Ask: 'Kab theek hoga?' or 'Who is on duty?'..."
+                        className="flex-1 px-2.5 py-1.5 bg-white text-xs border border-indigo-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 placeholder-slate-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleAskPinInquiry(pinQuestion)}
+                        disabled={isAskingPin || !pinQuestion.trim()}
+                        className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                      >
+                        {isAskingPin ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
+                        Ask
+                      </button>
+                    </div>
+
+                    {/* Synthesized Answer Box */}
+                    {pinAnswer && (
+                      <div className="p-2.5 bg-white rounded-lg border border-indigo-200 space-y-1.5 text-xs text-slate-800 shadow-xs">
+                        <div className="flex items-center justify-between text-[10px] text-indigo-700 font-bold">
+                          <span>SLA Target: {pinAnswer.sla_hours}h</span>
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100">
+                            {pinAnswer.remaining_hours > 0 ? `${pinAnswer.remaining_hours}h left` : 'Escalated / Overdue'}
+                          </span>
+                        </div>
+                        <p className="text-slate-800 font-medium leading-relaxed">
+                          {pinAnswer.answer_en}
+                        </p>
+                        <p className="text-[11px] text-slate-500 italic bg-slate-50 p-1.5 rounded border border-slate-100">
+                          Hindi: {pinAnswer.answer_hi}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => playSpokenAudio(pinAnswer.answer_en)}
+                          className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer pt-0.5"
+                        >
+                          <Volume2 size={12} /> Listen Voice Response
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Spoken Upvote ("Me Too") Section */}
@@ -1117,18 +1289,34 @@ export const App: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-slate-900">Community Resolver Dashboard</h2>
-                <p className="text-xs text-slate-500">Universal plug-and-play task board for maintenance and facilities.</p>
+                <p className="text-xs text-slate-500">Universal plug-and-play task board with dynamic SLA monitoring and escalation.</p>
               </div>
-              <button
-                onClick={() => playSpokenAudio("Shift Briefing: 4 active community tickets. Critical water leakage in Tower B basement requires plumbing intervention.")}
-                className="px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm hover:bg-blue-700 cursor-pointer"
-              >
-                <Volume2 size={16} /> Generate 30s Spoken Shift Brief
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={async () => {
+                    try {
+                      const res = await api.post('/grievances/escalate-overdue');
+                      fetchGrievances();
+                      playSpokenAudio(`SLA audit completed. ${res.data.count} overdue tickets escalated to nodal authorities.`);
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                  className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <ShieldAlert size={15} /> Audit & Escalate SLAs
+                </button>
+                <button
+                  onClick={() => playSpokenAudio("Shift Briefing: Active community tickets evaluated. Critical water leakage and road hazards require immediate resolution.")}
+                  className="px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-xs hover:bg-blue-700 cursor-pointer"
+                >
+                  <Volume2 size={16} /> 30s Spoken Shift Brief
+                </button>
+              </div>
             </div>
 
-            {/* Kanban Columns */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Kanban Columns (4-Column Layout including Escalated) */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               {/* Column 1: Reported */}
               <div className="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200">
                 <div className="flex items-center justify-between mb-3">
@@ -1181,7 +1369,7 @@ export const App: React.FC = () => {
                       <p className="text-xs text-slate-800 line-clamp-2">"{g.content}"</p>
                       <button
                         onClick={() => handleResolverResolve(g.id)}
-                        className="w-full py-1 bg-emerald-600 text-white rounded text-[11px] font-bold hover:bg-emerald-700"
+                        className="w-full py-1 bg-emerald-600 text-white rounded text-[11px] font-bold hover:bg-emerald-700 cursor-pointer"
                       >
                         Upload After Proof & Resolve
                       </button>
@@ -1190,7 +1378,46 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              {/* Column 3: Resolved */}
+              {/* Column 3: Escalated (SLA Breached) */}
+              <div className="bg-red-50/60 p-3.5 rounded-2xl border border-red-200">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-red-900 uppercase tracking-wide flex items-center gap-1">
+                    <ShieldAlert size={13} className="text-red-600" /> Escalated
+                  </span>
+                  <span className="text-xs bg-red-200 text-red-900 px-2 py-0.5 rounded-full font-bold">
+                    {filteredGrievances.filter(g => g.status === 'Escalated').length}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {filteredGrievances.filter(g => g.status === 'Escalated').map(g => (
+                    <div key={g.id} className="bg-white p-3 rounded-xl border border-red-200 shadow-xs space-y-2">
+                      <div className="flex justify-between items-start">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 bg-red-100 text-red-800 rounded">
+                          {g.category}
+                        </span>
+                        <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1 rounded">SLA Breached</span>
+                      </div>
+                      <p className="text-xs text-slate-800 line-clamp-2">"{g.content}"</p>
+                      <div className="text-[10px] text-slate-500 font-medium">
+                        Escalated to: <strong className="text-slate-700">{g.escalation_contact || 'Nodal Officer'}</strong>
+                      </div>
+                      <button
+                        onClick={() => handleResolverResolve(g.id)}
+                        className="w-full py-1 bg-red-600 text-white rounded text-[11px] font-bold hover:bg-red-700 cursor-pointer"
+                      >
+                        Priority Resolve
+                      </button>
+                    </div>
+                  ))}
+                  {filteredGrievances.filter(g => g.status === 'Escalated').length === 0 && (
+                    <div className="text-center py-6 text-slate-400 text-xs italic">
+                      Zero overdue tickets. All SLAs healthy.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Column 4: Resolved */}
               <div className="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">Resolved</span>

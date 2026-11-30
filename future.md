@@ -99,10 +99,11 @@ Build an adaptive dispatch engine that automatically routes, monitors, and escal
 
 ## Summary Timeline & Architecture Alignment
 
-| Feature Track | Technology Stack | Impact on Civic Trust |
-| :--- | :--- | :--- |
-| **Intent Identification** | IndicBERT, Whisper fine-tunes, Gemini API Fallback | Enables senior citizens & vernacular speakers to be understood instantly |
-| **Deduplication** | PostGIS, Vector embeddings, Cosine thresholding | Eliminates redundant dispatches and focuses workforce on single canonical issues |
-| **Answerable Map** | Leaflet, Vector search, Conversational LLM RAG | Replaces opaque complaint status with complete, transparent spatial dialogue |
-| **Voice Admin Studio** | Web Speech API, Voice action parser, SQLite/PostgreSQL | Zero learning curve for non-tech RWA and Panchayat administrators |
-| **Dynamic Routing** | Celery / Temporal workflows, Twilio / WhatsApp Business API | Guarantees operational follow-through and eliminates "forgotten" tickets |
+| Feature Track | Technology Stack | Status | Implemented SOLID Service |
+| :--- | :--- | :---: | :--- |
+| **1. Intent Identification** | IndicBERT / Conjunction Regex / Gemini | ✅ Completed | `MultiIntentService` (`multi_intent_service.py`): Decomposes compound civic complaints into discrete sub-intents. |
+| **2. Deduplication** | Haversine Proximity & Category Clustering | ✅ Completed | `DeduplicationService` (`deduplication_service.py`): Auto-merges nearby reports (<80m), increments upvotes and urgency score without redundant pins. |
+| **3. Answerable Map** | Leaflet / Conversational Speech Synthesis | ✅ Completed | `AnswerablePinService` (`answerable_pin_service.py`): Answers citizen inquiries (timeline, SLA remaining, resolvers) with bilingual text and audio readout. |
+| **4. Voice Admin Studio** | Web Speech API / Voice Action Parser | ✅ Completed | `VoiceAdminService` (`voice_admin_service.py`): Spoken desk provisioning, category routing, and SLA auditing. |
+| **5. Dynamic Routing & Escalation** | SLA Rule Matrix & Audit Engine | ✅ Completed | `EscalationService` (`escalation_service.py`): Automatic SLA breach auditing and hierarchical escalation to nodal authorities. |
+
