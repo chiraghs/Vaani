@@ -80,7 +80,7 @@ class VoiceAdminService:
             }
 
         # 3. Action: Configure Routing Rule
-        # e.g., "Route Water to Engineer Ramesh with 6 hours SLA" or "Roads tickets Contractor Verma ko bhejo"
+        # e.g., "Route Water to Engineer Ramesh with 6 hours SLA" or "Assign Roads tickets to Contractor Verma"
         categories = ["Roads", "Waste", "Water", "Streetlights", "Footpath", "Stray Animals", "Safety"]
         target_category = None
         for cat in categories:

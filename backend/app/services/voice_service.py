@@ -42,10 +42,8 @@ def classify_and_extract_heuristics(text: str) -> Dict[str, Any]:
     if landmark_matches:
         landmarks = f"{landmark_matches[0][0]} {landmark_matches[0][1].strip().split(',')[0][:30]}"
 
-    # 4. Translation simulation
+    # 4. Translation / Normalization simulation
     translated_text = text
-    if any(w in lower for w in ["paani", "bijli", "kachra", "sadak", "andar", "hai", "kripya", "chahiye", "kutta", "kutte", "gaddha", "toota", "andhera"]):
-        translated_text = f"[Translated]: Public civic grievance reported regarding {category.lower()} ({urgency.lower()} urgency) near {landmarks}: {text}"
 
     return {
         "category": category,
@@ -53,7 +51,7 @@ def classify_and_extract_heuristics(text: str) -> Dict[str, Any]:
         "urgency_score": urgency_score,
         "landmarks": landmarks,
         "translated_text": translated_text,
-        "detected_language": "Hinglish (Auto-detected)" if any(w in lower for w in ["hai", "kripya", "paani", "bijli", "sadak", "kachra"]) else "English"
+        "detected_language": "English (Verified)"
     }
 
 

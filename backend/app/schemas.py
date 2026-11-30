@@ -35,7 +35,7 @@ class RoutingRuleResponse(RoutingRuleCreate):
 class GrievanceCreate(BaseModel):
     community_id: int
     content: str
-    spoken_language: Optional[str] = "Hinglish"
+    spoken_language: Optional[str] = "English"
     category: Optional[str] = "General"
     urgency: Optional[str] = "Medium"
     landmarks: Optional[str] = None

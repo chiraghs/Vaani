@@ -49,9 +49,9 @@ def seed_default_data():
         # 3. Preload Realistic Civic Grievances (Roads, Waste, Water, Streetlights, Footpath, Dogs)
         g1 = Grievance(
             community_id=c1.id,
-            content="100 Feet Road junction pe bohot gehra pothole hai, do bike girte girte bachi hain aur traffic jam ho raha hai.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: Deep dangerous pothole on 100 Feet Road junction, causing two-wheelers to slip and heavy traffic.",
+            content="Deep dangerous pothole on 100 Feet Road junction, two-wheelers slipping and heavy traffic congestion.",
+            spoken_language="English",
+            translated_content="Verified civic report: Critical road asphalt damage and pothole hazard near Metro Pillar 42.",
             category="Roads",
             urgency="Critical",
             urgency_score=95,
@@ -68,9 +68,9 @@ def seed_default_data():
 
         g2 = Grievance(
             community_id=c1.id,
-            content="Main Ring Road bus stop aur underpass ke paas saari street lights band hain, raat ko pura andhera rehta hai aur safe nahi hai.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: All streetlights on Ring Road bus stop and underpass are out, causing pitch darkness and safety hazard.",
+            content="All streetlights on Ring Road bus stop and underpass are non-functional, pitch darkness and severe safety hazard.",
+            spoken_language="English",
+            translated_content="Verified civic report: Electrical luminaire outage across bus stop and underpass corridor.",
             category="Streetlights",
             urgency="High",
             urgency_score=85,
@@ -90,9 +90,9 @@ def seed_default_data():
 
         g3 = Grievance(
             community_id=c1.id,
-            content="Vegetable market corner ke paas municipal waste dump 4 din se overflowing hai, sadak pe kachra faila hai aur badboo aa rahi hai.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: Municipal waste dump overflowing for 4 days near vegetable market corner, foul smell and rotting garbage.",
+            content="Municipal waste dump overflowing for 4 consecutive days near vegetable market corner, foul smell and rotting debris.",
+            spoken_language="English",
+            translated_content="Verified civic report: Uncollected solid waste accumulation blocking pedestrian access.",
             category="Waste",
             urgency="High",
             urgency_score=80,
@@ -109,9 +109,9 @@ def seed_default_data():
 
         g4 = Grievance(
             community_id=c1.id,
-            content="Main underground drinking water pipeline leak ho gayi hai, 5th Main road pe lakho liter paani beh raha hai aur supply band hai.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: Major drinking water pipeline leak flooding 5th Main Road, municipal supply disrupted to surrounding homes.",
+            content="Major underground drinking water pipeline ruptured, flooding 5th Main Road and disrupting residential water supply.",
+            spoken_language="English",
+            translated_content="Verified civic report: High-pressure potable water main leak requiring emergency valve shutoff.",
             category="Water",
             urgency="Critical",
             urgency_score=92,
@@ -128,9 +128,9 @@ def seed_default_data():
 
         g5 = Grievance(
             community_id=c1.id,
-            content="Govt Model School ke samne footpath poora toota hua hai, pedestrian aur school bachon ko heavy road traffic pe chalna pad raha hai.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: Footpath completely broken and missing opposite Govt Model School, forcing children and pedestrians into oncoming traffic.",
+            content="Pedestrian footpath completely broken opposite Government Model School, forcing children into heavy oncoming traffic.",
+            spoken_language="English",
+            translated_content="Verified civic report: Damaged pedestrian sidewalk infrastructure creating high safety risk.",
             category="Footpath",
             urgency="High",
             urgency_score=78,
@@ -147,9 +147,9 @@ def seed_default_data():
 
         g6 = Grievance(
             community_id=c1.id,
-            content="Metro station Gate 2 aur public park ke paas 8-10 street dogs ka aggressive pack hai, aane jaane walon aur delivery boys ko chase kar rahe hain.",
-            spoken_language="Hinglish",
-            translated_content="[Translated]: Aggressive pack of 8-10 stray dogs near Metro Station Gate 2 and park, chasing commuters and two-wheeler delivery riders.",
+            content="Aggressive pack of 8-10 stray dogs near Metro Station Gate 2 and public park, chasing commuters and delivery riders.",
+            spoken_language="English",
+            translated_content="Verified civic report: High density animal control incident near mass transit entrance.",
             category="Stray Animals",
             urgency="High",
             urgency_score=88,
@@ -238,3 +238,7 @@ def seed_routing_rules(db, community_id: int):
     ]
     db.add_all(rules)
     db.commit()
+
+if __name__ == "__main__":
+    seed_default_data()
+    print("Database seeded successfully with clean English civic grievances!")

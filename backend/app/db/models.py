@@ -44,7 +44,7 @@ class Grievance(Base):
     
     # Spoken audio & content
     audio_url = Column(String(255), nullable=True)
-    spoken_language = Column(String(50), default="Hinglish")
+    spoken_language = Column(String(50), default="English")
     content = Column(Text, nullable=False)
     translated_content = Column(Text, nullable=True)
     

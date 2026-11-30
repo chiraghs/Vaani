@@ -1,4 +1,4 @@
-# 🎙️ वाणी (Vaani) — Official Pitch Deck & 7-Minute Spoken Script
+# 🎙️ Vaani — Official Pitch Deck & 7-Minute Spoken Script
 ### *Universal Voice-First Community Civic Grievance & Autonomous Resolution Network*
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Localhost%3A3000-blue?style=for-the-badge&logo=fastapi&logoColor=white)](http://localhost:3000)
@@ -30,14 +30,14 @@ Calibrated at **~1,050 spoken words** (~150 words per minute), synchronizing sli
 ---
 
 ### `0:00 – 0:45` | THE HOOK & THE SILENT CIVIC CRISIS
-**[Display Slide 1: Title Slide — वाणी (Vaani)]**  
+**[Display Slide 1: Title Slide — Vaani]**  
 **[Transition to Slide 2: The Civic Crisis — Why Digital Grievances Fail]**
 
 > *"Honorable judges and fellow builders,*
 >
-> *In Sanskrit and Hindi, **वाणी (Vaani)** means the spoken voice—the most fundamental human instrument of expression.*
+> *Vaani represents the spoken voice—the most fundamental human instrument of expression.*
 >
-> *Every single day across India, over **900 million citizens** in 4,000 municipal towns, 250,000 village panchayats, and hundreds of thousands of residential apartment communities face recurring infrastructure failures: dangerous open potholes, sparking electrical wires, burst drinking water mains, overflowing garbage dumps, and dark unlit streets.*
+> *Every single day across our cities and towns, millions of citizens in municipal wards and residential communities face recurring infrastructure failures: dangerous open potholes, sparking electrical wires, burst drinking water mains, overflowing garbage dumps, and dark unlit streets.*
 >
 > *Yet, our existing civic grievance systems are broken by design:*
 > 1. *First, the **Digital Exclusion Divide**: Over 600 million Indians speak vernacular languages and dialects. They cannot navigate complex English mobile portals, dropdown menus, or bureaucratic classification forms. Senior citizens and daily wage workers are completely locked out.*
@@ -51,10 +51,10 @@ Calibrated at **~1,050 spoken words** (~150 words per minute), synchronizing sli
 ### `0:45 – 1:30` | THE SOLUTION & THE 4 RESILIENCE PILLARS
 **[Transition to Slide 3: The Vaani Ecosystem — 4 Pillars of Community Governance]**
 
-> *"To bridge this divide, we built **वाणी (Vaani)**: A universal, voice-first civic grievance and mapping network that allows any citizen in any community across India to report, track, and resolve local civic issues simply by speaking in their mother tongue.*
+> *"To bridge this divide, we built **Vaani**: A universal, voice-first civic grievance and mapping network that allows any citizen in any community to report, track, and resolve local civic issues simply by speaking naturally.*
 >
 > *Vaani is engineered on four foundational pillars of civic governance:*
-> 1. ***Voice-First Vernacular Ingestion***: *One-tap spoken intake supporting Hinglish, Hindi, and regional dialects, automatically extracting intent, urgency, and landmarks in milliseconds.*
+> 1. ***Voice-First Vernacular Ingestion***: *One-tap spoken intake supporting natural voice and regional dialects, automatically extracting intent, urgency, and landmarks in milliseconds.*
 > 2. ***Autonomous Spatial Deduplication & Live Mapping***: *A full-viewport GIS canvas that clusters nearby reports within 80 meters, auto-merging duplicate complaints into community upvotes without cluttering the map.*
 > 3. ***Transparent Before & After Proof-of-Work***: *Mandatory photographic verification and technician notes required before any ticket can be marked resolved, providing complete auditability.*
 > 4. ***Universal Plug-and-Play Desks***: *Any residential apartment RWA, university campus, industrial tech park, or municipal ward can deploy its own tailored grievance desk in thirty seconds without software lock-in.*
@@ -93,7 +93,7 @@ Calibrated at **~1,050 spoken words** (~150 words per minute), synchronizing sli
 > 2. *It runs **Spatial Haversine Deduplication**: If another neighbor already reported that pothole within 80 meters, Vaani does NOT create a redundant pin. Instead, it automatically attaches the citizen as a verified witness, increments the upvote counter, and boosts the urgency score.*
 >
 > *Furthermore, we transformed passive map pins into **Answerable Map Pins**.*
-> *A citizen clicking any pin can type or speak questions like: 'Kab tak theek hoga?' or 'Resolver kaun hai?'. An embedded conversational agent evaluates ticket history, SLA timers, and resolver notes, answering instantly in both English and Hindi with spoken audio playback.*
+> *A citizen clicking any pin can type or speak questions like: 'When will this pothole be fixed?' or 'Who is the assigned municipal engineer?'. An embedded conversational agent evaluates ticket history, SLA timers, and resolver notes, answering instantly in plain English with spoken audio playback.*
 >
 > *This replaces opaque complaint tracking with transparent, conversational dialogue."*
 
@@ -145,9 +145,9 @@ Calibrated at **~1,050 spoken words** (~150 words per minute), synchronizing sli
 >    - *Pilot in **City Municipal Ward 14 (Indiranagar / Halasuru)** in partnership with local ward committee representatives.*
 >    - *Onboard 4 frontline contractor cells: PWD Road Maintenance, BWSSB Water Supply, BESCOM Electrical, and BBMP Solid Waste Management.*
 >    - *Enforce automated SLA escalation ladders and verify Before/After proof-of-work compliance.*
-> 3. ***Phase 3 (Months 9–15) — City-Wide & Tier-2/3 Expansion***:
->    - *Scale across 50 municipal wards and 20 Gram Panchayats in Karnataka.*
->    - *Integrate regional dialect fine-tuning (Kannada, Tamil, Telugu, Hindi) and automated outbound WhatsApp notification webhooks.*
+> 3. ***Phase 3 (Months 9–15) — City-Wide & Regional Expansion***:
+>    - *Scale across 50 municipal wards and community clusters.*
+>    - *Integrate regional dialect speech fine-tuning and automated outbound notification webhooks.*
 > 4. ***Phase 4 (Months 16–24) — National Civic Infrastructure Grid***:
 >    - *Integrate with the National Smart Cities Mission, CPGRAMS central grievance portal, and ONDC open civic service protocols.*
 >    - *Provide municipal commissioners with city-wide infrastructure heatmaps to guide capital budgeting and public works allocation.*"
@@ -181,7 +181,7 @@ Calibrated at **~1,050 spoken words** (~150 words per minute), synchronizing sli
 
 | Question / Challenge | Likely Judge Angle | Your 20-Second Winning Answer |
 | :--- | :--- | :--- |
-| **1. Audio Hallucination & Accuracy** | *"How do you prevent speech-to-text models from misinterpreting colloquial slang or Indian dialects?"* | *"We use a multi-tiered pipeline: Web Speech API for low-latency client transcription, backed by our local NLP heuristic dictionary trained on 150+ civic keywords in Hindi/Hinglish. When cloud connectivity is active, Gemini 1.5 Flash performs semantic correction. Crucially, the original raw audio note is preserved on the ticket so resolvers can listen directly to the citizen's voice."* |
+| **1. Audio Hallucination & Accuracy** | *"How do you prevent speech-to-text models from misinterpreting colloquial slang or mixed dialects?"* | *"We use a multi-tiered pipeline: Web Speech API for low-latency client transcription, backed by our local NLP heuristic dictionary trained on 150+ civic keywords. When cloud connectivity is active, Gemini 1.5 Flash performs semantic correction. Crucially, the original raw audio note is preserved on the ticket so resolvers can listen directly to the citizen's voice."* |
 | **2. Spam & False Reporting** | *"What prevents citizens from submitting fake complaints or repeatedly spamming the portal?"* | *"Our spatial deduplication engine auto-merges reports within 80 meters into single master tickets, preventing complaint floods. Furthermore, every submission requires citizen phone verification, photo upload validation, and community upvote verification. Malicious or frivolous reports receive zero upvotes and are filtered by community administrators."* |
 | **3. Field Resolver Adoption** | *"Why would municipal linemen or PWD contractors actually use this app instead of ignoring it?"* | *"We designed the resolver interface specifically for frontline workers: zero bureaucratic paperwork, simplified 1-tap status updates, and a single photo upload for 'After' proof. Furthermore, our automated SLA escalation alerts executive engineers directly, creating transparent accountability that rewards responsive contractors and flags chronic delays."* |
 | **4. Zero-Connectivity Scaling** | *"How does this scale in rural panchayats with intermittent 2G network coverage?"* | *"Vaani is built with an offline-first architecture. Citizen reports, voice recordings, and GPS coordinates are cached in local IndexedDB storage. The moment a 2G/3G signal is detected, our idempotent batch sync endpoint (`POST /grievances`) replays the queue without data loss or server overload. The entire frontend runs as a lightweight, cached client."* |

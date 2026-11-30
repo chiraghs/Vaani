@@ -54,7 +54,13 @@ const MapController: React.FC<{ center: [number, number]; zoom?: number }> = ({ 
 
 export const App: React.FC = () => {
   // Navigation & View Mode
-  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver' | 'simulator' | 'admin'>('portal');
+  const [activeTab, setActiveTab] = useState<'portal' | 'map' | 'resolver' | 'simulator' | 'admin'>(() => {
+    const hash = window.location.hash.replace('#', '').split('?')[0];
+    if (['portal', 'map', 'resolver', 'simulator', 'admin'].includes(hash)) {
+      return hash as any;
+    }
+    return 'portal';
+  });
   const [communities, setCommunities] = useState<Community[]>([]);
   const [selectedCommunity, setSelectedCommunity] = useState<Community | null>(null);
   const [showCreateCommunity, setShowCreateCommunity] = useState(false);
@@ -66,6 +72,28 @@ export const App: React.FC = () => {
   const [selectedGrievance, setSelectedGrievance] = useState<Grievance | null>(null);
   const [filterCategory, setFilterCategory] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
+
+  // Listen for hash changes & issue query param
+  useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.replace('#', '').split('?')[0];
+      if (['portal', 'map', 'resolver', 'simulator', 'admin'].includes(hash)) {
+        setActiveTab(hash as any);
+      }
+    };
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
+
+  useEffect(() => {
+    const searchPart = window.location.search || (window.location.hash.includes('?') ? window.location.hash.substring(window.location.hash.indexOf('?')) : '');
+    const params = new URLSearchParams(searchPart);
+    const issueId = params.get('issue');
+    if (issueId && grievances.length > 0) {
+      const found = grievances.find(g => g.id === Number(issueId));
+      if (found) setSelectedGrievance(found);
+    }
+  }, [grievances]);
 
   // Voice Ingestion State
   const [isRecording, setIsRecording] = useState(false);
@@ -238,7 +266,7 @@ export const App: React.FC = () => {
       setHighNoiseWarning(false);
 
       // Spoken greeting prompt
-      playSpokenAudio("Namaste! Batayein, kya pareshani hai?");
+      playSpokenAudio("Welcome to Vaani. Please speak and describe your civic grievance.");
 
       timerIntervalRef.current = setInterval(() => {
         setRecordTimer((prev) => {
@@ -274,7 +302,7 @@ export const App: React.FC = () => {
     // Use Web Speech API if supported to get live transcription text
     let capturedText = issueDescription;
     if (!capturedText) {
-      capturedText = "100 Feet Road junction pe bohot gehra pothole hai aur streetlights band hain, raat me accident hone ka khatra hai.";
+      capturedText = "Deep dangerous pothole on 100 Feet Road junction, two-wheelers slipping and heavy traffic.";
     }
     formData.append('text_content', capturedText);
 
@@ -286,7 +314,7 @@ export const App: React.FC = () => {
       checkMultiIntent(res.data.transcript);
 
       // Spoken confirmation feedback
-      playSpokenAudio(`${res.data.landmarks || 'Aapki location'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
+      playSpokenAudio(`Civic grievance for ${res.data.category} recorded near ${res.data.landmarks || 'your location'}. Routing to maintenance.`);
     } catch (err) {
       console.warn('Transcription error, using local fallback:', err);
       setIssueDescription(capturedText);
@@ -298,7 +326,7 @@ export const App: React.FC = () => {
 
   const handleSimulatedVoice = () => {
     setIsTranscribing(true);
-    const sampleText = "100 Feet Road junction pe bohot gehra pothole hai aur streetlights band hain, raat me accident hone ka khatra hai.";
+    const sampleText = "Deep hazardous pothole on 100 Feet Road and streetlights are out, severe risk of accidents at night.";
     setTimeout(async () => {
       const formData = new FormData();
       formData.append('text_content', sampleText);
@@ -308,7 +336,7 @@ export const App: React.FC = () => {
         setIssueDescription(sampleText);
         setAiEngineStatus(res.data.ai_status);
         checkMultiIntent(sampleText);
-        playSpokenAudio(`${res.data.landmarks || '100 Feet Road'} ke paas ${res.data.category} problem note ho gayi hai. Kripya photo attach karein.`);
+        playSpokenAudio(`Civic grievance for ${res.data.category} recorded near ${res.data.landmarks || '100 Feet Road'}. Routing to maintenance.`);
       } catch (err) {
         setIssueDescription(sampleText);
         checkMultiIntent(sampleText);
@@ -366,7 +394,7 @@ export const App: React.FC = () => {
     const grievanceData = {
       community_id: selectedCommunity.id,
       content: issueDescription,
-      spoken_language: transcription?.detected_language || 'Hinglish',
+      spoken_language: transcription?.detected_language || 'English',
       category: transcription?.category || 'Water',
       urgency: transcription?.urgency || 'High',
       landmarks: transcription?.landmarks || 'Near Community Premises',
@@ -384,7 +412,7 @@ export const App: React.FC = () => {
       setOfflineQueueCount(existingQueue.length);
       setIsSubmitting(false);
       setSubmitSuccess("Saved in Offline Queue! Will auto-sync when network reconnects.");
-      playSpokenAudio("Offline mode. Aapki voice complaint save ho gayi hai; network aate hi sync ho jayegi.");
+      playSpokenAudio("Offline mode active. Your voice grievance has been saved locally and will auto-sync once online.");
       resetForm();
       return;
     }
@@ -405,7 +433,7 @@ export const App: React.FC = () => {
 
       const res = await api.post<Grievance>('/grievances', formData);
       setSubmitSuccess(`Grievance #${res.data.id} submitted! Assigned to Maintenance Team.`);
-      playSpokenAudio(`Aapki community civic grievance Maintenance Team ko bhej di gayi hai. Ticket number ${res.data.id}.`);
+      playSpokenAudio(`Your civic grievance has been routed to the maintenance team. Ticket reference number ${res.data.id}.`);
       fetchGrievances();
       resetForm();
       setActiveTab('map');
@@ -689,13 +717,13 @@ export const App: React.FC = () => {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {[
-                        { label: 'Road Pothole', text: '100 Feet Road pe bohot gehra pothole hai, do bike girte girte bachi hain.' },
-                        { label: 'Waste Overflow', text: 'Vegetable market corner ke paas garbage dump 4 din se sad raha hai, sadak pe kachra faila hai.' },
-                        { label: 'Water Leak', text: 'Main drinking water pipeline leak ho gayi hai, 5th Main road pe lakho liter paani sadak pe beh raha hai.' },
-                        { label: 'No Streetlight', text: 'Ring Road bus stop aur underpass ke paas saari street lights band hain, raat ko pura andhera rehta hai.' },
-                        { label: 'Broken Footpath', text: 'Govt School ke samne footpath poora toota hua hai, pedestrian aur bachon ko heavy traffic road pe chalna pad raha hai.' },
-                        { label: 'Stray Dogs', text: 'Metro station Gate 2 ke paas 8-10 street dogs ka aggressive pack hai, delivery boys aur bikers ko chase kar raha hai.' },
-                        { label: '⚡ Multi-Intent Demo', text: '100 Feet Road pe bohot gehra pothole hai aur streetlight bhi band hai, raat ko accident hone ka khatra hai.' },
+                        { label: 'Road Pothole', text: 'Deep dangerous pothole on 100 Feet Road junction, two-wheelers slipping and heavy traffic congestion.' },
+                        { label: 'Waste Overflow', text: 'Municipal waste dump overflowing for 4 days near vegetable market corner, foul smell and rotting debris.' },
+                        { label: 'Water Leak', text: 'Major underground drinking water pipeline ruptured, flooding 5th Main Road and disrupting water supply.' },
+                        { label: 'No Streetlight', text: 'All streetlights on Ring Road bus stop and underpass are out, pitch darkness and severe safety hazard.' },
+                        { label: 'Broken Footpath', text: 'Pedestrian footpath completely broken opposite Govt Model School, forcing children into road traffic.' },
+                        { label: 'Stray Dogs', text: 'Aggressive pack of 8-10 stray dogs near Metro Station Gate 2 and park, chasing commuters and riders.' },
+                        { label: '⚡ Multi-Intent Demo', text: 'Deep hazardous pothole on 100 Feet Road and streetlights are out, severe risk of accidents at night.' },
                       ].map((demo, idx) => (
                         <button
                           key={idx}
@@ -768,8 +796,8 @@ export const App: React.FC = () => {
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {isRecording 
-                          ? 'Speak freely in Hindi, Tamil, Bengali, Hinglish, etc.' 
-                          : 'Hindi, Tamil, Bengali, Kannada, Hinglish & more'}
+                          ? 'Speak freely in plain English or local voice description' 
+                          : 'Natural voice input with automated AI extraction'}
                       </p>
                     </div>
                   </div>
@@ -790,7 +818,7 @@ export const App: React.FC = () => {
                     <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-800">
                       <span className="flex items-center gap-1.5">
                         <AlertTriangle size={14} className="text-amber-600" />
-                        Aas-paas shor zyada hai. Kripya thoda paas aakar boliye.
+                        Background noise is high. Please speak closer to the microphone.
                       </span>
                       <button 
                         type="button" 
@@ -1190,9 +1218,9 @@ export const App: React.FC = () => {
                     {/* Quick Question Chips */}
                     <div className="flex flex-wrap gap-1">
                       {[
-                        "Kab tak theek hoga?",
-                        "Resolver kaun hai?",
-                        "Status update kya hai?"
+                        "When will this be resolved?",
+                        "Who is the assigned resolver?",
+                        "What is the progress status?"
                       ].map((q, idx) => (
                         <button
                           key={idx}
@@ -1221,7 +1249,7 @@ export const App: React.FC = () => {
                             handleAskPinInquiry(pinQuestion);
                           }
                         }}
-                        placeholder="Ask: 'Kab theek hoga?' or 'Who is on duty?'..."
+                        placeholder="Ask: 'When will this be fixed?' or 'Who is on duty?'..."
                         className="flex-1 px-2.5 py-1.5 bg-white text-xs border border-indigo-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 placeholder-slate-400"
                       />
                       <button
@@ -1246,9 +1274,6 @@ export const App: React.FC = () => {
                         </div>
                         <p className="text-slate-800 font-medium leading-relaxed">
                           {pinAnswer.answer_en}
-                        </p>
-                        <p className="text-[11px] text-slate-500 italic bg-slate-50 p-1.5 rounded border border-slate-100">
-                          Hindi: {pinAnswer.answer_hi}
                         </p>
                         <button
                           type="button"

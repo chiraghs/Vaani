@@ -106,7 +106,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
       mr.start();
       setIsMobRecording(true);
       setMobRecordTimer(0);
-      playSimAudio("Namaste! Mobile voice recorder active. Batayein, kya pareshani hai?");
+      playSimAudio("Mobile voice recorder active. Please state your grievance.");
 
       timerRef.current = setInterval(() => {
         setMobRecordTimer((prev) => {
@@ -136,7 +136,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
     setMobTranscribing(true);
     const fd = new FormData();
     fd.append('audio', blob, 'mobile_sim_audio.webm');
-    const textSample = mobContent || "Gate number 2 ke paas streetlight spark ho rahi hai, bacchon ka school bagal me hai.";
+    const textSample = mobContent || "Near Gate number 2 the streetlight is sparking violently right next to the school.";
     fd.append('text_content', textSample);
 
     try {
@@ -153,7 +153,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
 
   const simulateMobVoice = () => {
     setMobTranscribing(true);
-    const textSample = "Gate number 2 ke paas streetlight spark ho rahi hai, bacchon ka school bagal me hai.";
+    const textSample = "Near Gate number 2 the streetlight is sparking violently right next to the school.";
     setTimeout(async () => {
       const fd = new FormData();
       fd.append('text_content', textSample);
@@ -177,7 +177,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
     const grievancePayload = {
       community_id: simCommunity.id,
       content: mobContent,
-      spoken_language: mobAiResult?.detected_language || 'Hinglish',
+      spoken_language: mobAiResult?.detected_language || 'English',
       category: mobAiResult?.category || 'Electrical',
       urgency: mobAiResult?.urgency || 'High',
       landmarks: mobAiResult?.landmarks || 'Near Gate 2 School',
@@ -194,7 +194,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
       setMobOfflineQueue(queue);
       setIsSubmitting(false);
       setSyncStatusMsg("Saved in Mobile Offline Cache. Will sync when Online!");
-      playSimAudio("Offline mode. Aapki mobile complaint save ho gayi hai; online aate hi sync hogi.");
+      playSimAudio("Offline mode active. Your mobile complaint has been saved locally and will auto-sync once online.");
       resetMobForm();
       return;
     }
@@ -215,7 +215,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
 
       const res = await api.post<Grievance>('/grievances', fd);
       setSyncStatusMsg(`Ticket #${res.data.id} submitted from Mobile!`);
-      playSimAudio(`Aapka mobile ticket number ${res.data.id} darj ho gaya hai.`);
+      playSimAudio(`Your mobile ticket number ${res.data.id} has been registered successfully.`);
       onGrievanceCreated();
       resetMobForm();
     } catch (err) {
@@ -362,7 +362,7 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
                     )}
                   </div>
                   <p className="text-[10px] text-slate-500">
-                    {isMobRecording ? 'Hindi, Tamil, Bengali, Hinglish...' : 'Speak in your mother tongue'}
+                    {isMobRecording ? 'Speak freely in English or local dialect...' : 'Natural voice input with AI extraction'}
                   </p>
                 </div>
               </div>
@@ -434,12 +434,12 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
                   {/* Quick Civic Demo Presets */}
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {[
-                      { label: 'Pothole', text: '100ft road pe bohot gehra pothole hai, do bike girte bache.' },
-                      { label: 'Garbage', text: 'Vegetable market ke paas garbage dump 4 din se overflowing hai.' },
-                      { label: 'Water Leak', text: 'Drinking water pipeline burst ho gayi hai, sadak pe paani beh raha hai.' },
-                      { label: 'Streetlight', text: 'Ring Road bus stop ke paas saari street lights band hain.' },
-                      { label: 'Footpath', text: 'Govt School ke samne footpath toota hua hai, bache road pe chal rahe hain.' },
-                      { label: 'Dogs', text: 'Metro station Gate 2 ke paas 8-10 street dogs logo ko chase kar rahe hain.' },
+                      { label: 'Pothole', text: 'On 100ft road there is a dangerous deep pothole, two motorbikes almost crashed.' },
+                      { label: 'Garbage', text: 'Near the vegetable market the garbage dump has been overflowing for four days.' },
+                      { label: 'Water Leak', text: 'Main drinking water pipeline has burst, clean water is flooding across the road.' },
+                      { label: 'Streetlight', text: 'Near Ring Road bus stop all streetlights are completely off and dark.' },
+                      { label: 'Footpath', text: 'In front of the Government School the pedestrian footpath is completely broken.' },
+                      { label: 'Dogs', text: 'Near Metro station Gate 2 a pack of aggressive street dogs is chasing pedestrians.' },
                     ].map((item, idx) => (
                       <button
                         key={idx}

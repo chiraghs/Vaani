@@ -142,7 +142,7 @@ async def transcribe_voice(
             shutil.copyfileobj(audio.file, buffer)
             
         if not raw_text:
-            raw_text = "Tower C ke paas main water line phat gayi hai, basement pura flood ho raha hai aur lift band hone ka khatra hai."
+            raw_text = "Near Tower C the main water line has burst, the basement is flooding rapidly and the lift is at risk of damage."
 
     result = process_voice_content(raw_text)
     return VoiceTranscriptionResponse(
@@ -178,7 +178,7 @@ def get_grievances(
 async def submit_grievance(
     community_id: int = Form(...),
     content: str = Form(...),
-    spoken_language: str = Form("Hinglish"),
+    spoken_language: str = Form("English"),
     category: Optional[str] = Form(None),
     urgency: Optional[str] = Form(None),
     landmarks: Optional[str] = Form(None),

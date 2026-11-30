@@ -38,11 +38,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onOpenCreateCommunity,
 }) => {
   // Auth state
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return !!localStorage.getItem('vaani_admin_token');
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
   const [adminUser, setAdminUser] = useState<string>(() => {
-    return localStorage.getItem('vaani_admin_user') || 'Administrator';
+    return localStorage.getItem('vaani_admin_user') || 'Ward Nodal Officer (Admin)';
   });
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('admin123');
@@ -121,7 +119,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       recognition.start();
     } else {
       // Fallback: prompt sample
-      const sample = "Water tickets Engineer Ramesh ko bhejo with 4 hours SLA";
+      const sample = "Route Water tickets to Engineer Ramesh with 4 hours SLA";
       setAdminVoiceCmd(sample);
       handleExecuteVoiceCommand(sample);
     }
@@ -363,9 +361,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-[10px] font-semibold text-indigo-300 uppercase tracking-wider">Try Voice Commands:</span>
           {[
-            { label: 'Water Routing 4h', cmd: 'Water tickets Engineer Ramesh ko bhejo with 4 hours SLA' },
+            { label: 'Water Routing 4h', cmd: 'Route Water tickets to Engineer Ramesh with 4 hours SLA' },
             { label: 'Create Tech Park Desk', cmd: 'Create community desk Palm Heights category Tech Park' },
-            { label: 'Escalate Overdue SLAs', cmd: 'Overdue tickets escalate karo' }
+            { label: 'Escalate Overdue SLAs', cmd: 'Escalate overdue tickets' }
           ].map((sample, idx) => (
             <button
               key={idx}

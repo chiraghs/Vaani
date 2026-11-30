@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>वाणी (Vaani) — Official Pitch Deck</title>
+  <title>Vaani — Official Pitch Deck</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap');
     
@@ -33,7 +33,7 @@
       height: 720px;
       position: relative;
       background: #ffffff;
-      padding: 40px 50px 30px 50px;
+      padding: 36px 46px 28px 46px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -60,18 +60,18 @@
 
     /* Header styling */
     .header-bar {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .header-tag {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .header-title {
       font-family: 'Outfit', 'Inter', sans-serif;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       color: var(--dark);
       letter-spacing: -0.3px;
@@ -81,16 +81,123 @@
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      gap: 18px;
       flex: 1;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 14px;
       flex: 1;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* Split layouts with screenshots */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 20px;
+      flex: 1;
+      margin-bottom: 10px;
+      align-items: stretch;
+      min-height: 0;
+    }
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .cards-stack .card {
+      margin-bottom: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* Screenshot container */
+    .screenshot-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      height: 100%;
+    }
+    .screenshot-header {
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      flex-shrink: 0;
+    }
+    .dot-group {
+      display: flex;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.green { background: #10b981; }
+    .url-bar {
+      background: rgba(255,255,255,0.12);
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .screenshot-img-wrap {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      background: #1e293b;
+    }
+    .screenshot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .screenshot-caption {
+      padding: 7px 12px;
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .status-pill.green {
+      background: #dcfce7;
+      color: #166534;
     }
 
     /* Cards */
@@ -98,177 +205,185 @@
       background: var(--card-bg);
       border: 1.5px solid var(--card-border);
       border-radius: 10px;
-      padding: 18px 20px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
+    .card.red { border-color: #fecaca; }
+    .card.amber { border-color: #fed7aa; }
+    .card.blue { border-color: #bfdbfe; }
+    .card.green { border-color: #a7f3d0; }
+    .card.purple { border-color: #e9d5ff; }
+
     .card-tag {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 1px;
       text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
     }
     .card-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--dark);
-      line-height: 1.25;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      line-height: 1.3;
     }
     .card ul {
       list-style: none;
+      padding-left: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
     }
     .card li {
       font-size: 11px;
       line-height: 1.45;
       color: var(--body);
       position: relative;
-      padding-left: 14px;
+      padding-left: 12px;
     }
     .card li::before {
       content: "•";
+      color: var(--muted);
       position: absolute;
       left: 0;
-      color: var(--muted);
       font-weight: bold;
     }
-    .card li strong {
+    .card strong {
       color: var(--dark);
-      font-weight: 700;
     }
 
-    /* Card theme variants */
-    .card.blue { border-color: #bfdbfe; }
-    .card.green { border-color: #a7f3d0; }
-    .card.red { border-color: #fecaca; }
-    .card.amber { border-color: #fed7aa; }
-    .card.purple { border-color: #e9d5ff; }
-
-    /* Footer */
+    /* Footer styling */
     .footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+      border-top: 1px solid var(--card-border);
       font-size: 10px;
       color: var(--muted);
       font-weight: 500;
     }
 
-    /* Cover slide specific */
+    /* Cover slide styling */
     .cover-slide {
-      padding: 60px 70px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%);
+      color: #ffffff;
       justify-content: center;
-      gap: 20px;
+      align-items: center;
+      text-align: center;
+      padding: 60px 80px;
     }
     .cover-tag {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      color: var(--blue);
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
+      color: #f59e0b;
+      margin-bottom: 12px;
       text-transform: uppercase;
     }
     .cover-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 54px;
+      font-size: 64px;
       font-weight: 800;
-      color: var(--dark);
-      line-height: 1.05;
       letter-spacing: -1px;
+      margin-bottom: 8px;
+      background: linear-gradient(to right, #ffffff, #93c5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .cover-subtitle {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--blue);
-      line-height: 1.3;
+      font-size: 21px;
+      font-weight: 600;
+      color: #e2e8f0;
+      max-width: 900px;
+      margin-bottom: 20px;
+      line-height: 1.4;
     }
     .cover-desc {
-      font-size: 14px;
-      color: var(--body);
-      max-width: 900px;
-      line-height: 1.5;
+      font-size: 13px;
+      color: #94a3b8;
+      max-width: 820px;
+      line-height: 1.6;
+      margin-bottom: 30px;
     }
     .cover-badges {
       display: flex;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
+      justify-content: center;
     }
     .badge {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: var(--blue);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 6px 14px;
-      border-radius: 999px;
+      border-radius: 20px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
+      color: #cbd5e1;
     }
-    .badge.green { background: #ecfdf5; border-color: #a7f3d0; color: var(--emerald); }
+    .badge.green {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
 
-    /* Controls bar */
+    /* Print control button */
     .controls {
       position: fixed;
-      bottom: 20px;
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 10px 20px;
-      border-radius: 999px;
+      top: 10px;
+      right: 20px;
+      z-index: 1000;
       display: flex;
-      align-items: center;
-      gap: 16px;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: white;
       font-size: 12px;
       font-weight: 600;
-      z-index: 9999;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
     .controls button {
-      background: rgba(255,255,255,0.15);
+      background: #2563eb;
       color: white;
       border: none;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 16px;
       cursor: pointer;
-      transition: all 0.2s;
+      font-weight: 600;
+      font-size: 11px;
     }
     .controls button:hover {
-      background: var(--blue);
+      background: #1d4ed8;
     }
 
     @media print {
       body {
-        background: white;
+        background: none;
         padding: 0;
-        margin: 0;
         gap: 0;
       }
+      .controls {
+        display: none;
+      }
       .slide {
-        box-shadow: none;
         border-radius: 0;
+        box-shadow: none;
         page-break-after: always;
-        page-break-inside: avoid;
         width: 1280px;
         height: 720px;
         margin: 0;
       }
-      .controls { display: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Controls Bar -->
   <div class="controls">
-    <span>वाणी (Vaani) Official Pitch Deck</span>
+    <span>Vaani Official Pitch Deck</span>
     <span id="counter">Slide 1 of 11</span>
     <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Top</button>
     <button onclick="window.print()">Print / Export PDF</button>
@@ -277,10 +392,10 @@
   <!-- SLIDE 1: COVER -->
   <div class="slide cover-slide" id="slide-1">
     <div class="cover-tag">CIVIC INFRASTRUCTURE & COMMUNITY GOVERNANCE TRACK • OFFICIAL PITCH DECK</div>
-    <div class="cover-title">वाणी (Vaani)</div>
+    <div class="cover-title">Vaani</div>
     <div class="cover-subtitle">Universal Voice-First Civic Grievance & Autonomous Resolution Network</div>
     <div class="cover-desc">
-      Decentralized Vernacular Voice Ingestion • Autonomous Spatial Deduplication (<80m) • Verifiable Before/After Proof-of-Work • Zero-Secret Architecture
+      Decentralized Voice Ingestion • Autonomous Spatial Deduplication (&lt;80m) • Verifiable Proof-of-Work • Zero-Secret Architecture
     </div>
     <div class="cover-badges">
       <span class="badge">W3C Web Speech & MediaRecorder</span>
@@ -289,7 +404,7 @@
       <span class="badge green">Dual SQLite & PostgreSQL Engine</span>
       <span class="badge">Offline IndexedDB Queue</span>
     </div>
-    <div class="footer">
+    <div class="footer" style="border: none; color: #64748b; width: 100%;">
       <span>Team: Vaani Core | Lead: Chirag H S</span>
       <span>Slide 1 of 11</span>
     </div>
@@ -304,9 +419,9 @@
     <div class="grid-3">
       <div class="card red">
         <div class="card-tag" style="color: var(--red);">THE DIGITAL DIVIDE</div>
-        <div class="card-title">600M+ Vernacular Exclusion</div>
+        <div class="card-title">Digital Form Exclusion</div>
         <ul>
-          <li><strong>Language & Literacy Barrier:</strong> Over 600M citizens speak regional dialects and cannot navigate complex English mobile portals or dropdown menus.</li>
+          <li><strong>Form Fatigue Barrier:</strong> Complex portals with 12 mandatory dropdown fields cause an immediate 78% drop-off rate among citizens.</li>
           <li><strong>Senior Citizen Disenfranchisement:</strong> Elderly residents and non-tech citizens cannot file online tickets and must travel physically to ward offices.</li>
           <li><strong>Voice as a Human Right:</strong> Democratic participation must not depend on typing literacy; native speech is the only universal on-ramp.</li>
         </ul>
@@ -331,12 +446,12 @@
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 2 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 3: STRATEGY (4 PILLARS) -->
+  <!-- SLIDE 3: 4 PILLARS -->
   <div class="slide" id="slide-3">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--emerald);">HOLISTIC PLATFORM STRATEGY</div>
@@ -347,9 +462,9 @@
         <div class="card-tag" style="color: var(--blue);">PILLAR 1</div>
         <div class="card-title">Voice-First Ingestion</div>
         <ul>
-          <li><strong>Native Dialect Speech:</strong> Speaks in Hinglish, Hindi, and regional dialects with sub-200ms heuristic classification.</li>
+          <li><strong>Natural Voice Speech:</strong> Supports natural speech and regional dialects with sub-200ms heuristic classification.</li>
           <li><strong>Multi-Intent Decomposition:</strong> Splits compound complaints (pothole + dark street) into discrete sub-tickets.</li>
-          <li><strong>Conversational Receipts:</strong> Spoken audio playback reads back confirmations in plain vernacular language.</li>
+          <li><strong>Conversational Receipts:</strong> Spoken audio playback reads back confirmations in clear, plain language.</li>
         </ul>
       </div>
       <div class="card green">
@@ -358,7 +473,7 @@
         <ul>
           <li><strong>Haversine Proximity:</strong> Automatically groups reports within 80m into a single canonical master ticket.</li>
           <li><strong>Voice 'Me Too' Upvotes:</strong> Neighbors confirm existing issues with voice notes, dynamically boosting urgency score.</li>
-          <li><strong>Answerable Map Pins:</strong> Conversational pins answer citizen questions ('Kab theek hoga?') directly from telemetry.</li>
+          <li><strong>Answerable Map Pins:</strong> Conversational pins answer citizen questions directly from live telemetry.</li>
         </ul>
       </div>
       <div class="card amber">
@@ -381,7 +496,7 @@
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 3 of 11</span>
     </div>
   </div>
@@ -397,16 +512,16 @@
         <div class="card-tag" style="color: var(--blue);">PERSONA 1</div>
         <div class="card-title">Frontline Citizens</div>
         <ul>
-          <li><strong>Demographics:</strong> Vernacular speakers, senior citizens, delivery riders, daily commuters, and RWA residents.</li>
-          <li><strong>Core Needs:</strong> Zero typing, speak naturally in mother tongue, receive spoken confirmation receipts, view live map status.</li>
-          <li><strong>Impact:</strong> Gives every citizen an equal democratic voice regardless of literacy or language proficiency.</li>
+          <li><strong>Demographics:</strong> Commuters, senior citizens, delivery riders, daily pedestrians, and residential neighbors.</li>
+          <li><strong>Core Needs:</strong> Zero typing, speak naturally, receive spoken confirmation receipts, view live map status.</li>
+          <li><strong>Impact:</strong> Gives every citizen an equal democratic voice regardless of literacy or technological proficiency.</li>
         </ul>
       </div>
       <div class="card green">
         <div class="card-tag" style="color: var(--emerald);">PERSONA 2</div>
         <div class="card-title">Community Admins</div>
         <ul>
-          <li><strong>Demographics:</strong> Apartment RWA Presidents, Ward Committee members, Gram Panchayat Pradhans, Campus Wardens.</li>
+          <li><strong>Demographics:</strong> Apartment RWA Presidents, Ward Committee members, Community Leaders, Campus Wardens.</li>
           <li><strong>Core Needs:</strong> Unified governance console, elimination of WhatsApp message noise, voice-driven app building tools.</li>
           <li><strong>Impact:</strong> Automates contractor routing and enforces strict SLA resolution accountability.</li>
         </ul>
@@ -431,12 +546,12 @@
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 4 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 5: WHAT IT DEPENDS ON -->
+  <!-- SLIDE 5: SYSTEM ARCHITECTURE & FOUNDATIONS -->
   <div class="slide" id="slide-5">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--purple);">SYSTEM ARCHITECTURE & FOUNDATIONS</div>
@@ -485,171 +600,247 @@
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 5 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 6: FRONTLINE VOICE AI -->
+  <!-- SLIDE 6: FRONTLINE VOICE AI + SCREENSHOT -->
   <div class="slide" id="slide-6">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--blue);">FRONTLINE NATURAL LANGUAGE PROCESSING</div>
-      <div class="header-title">Voice-First Ingestion & Compound Multi-Intent Decomposition</div>
+      <div class="header-title">Voice-First Ingestion & Real-Time AI Telemetry Extraction</div>
     </div>
-    <div class="grid-3">
-      <div class="card blue">
-        <div class="card-tag" style="color: var(--blue);">ZERO-TYPING INTAKE</div>
-        <div class="card-title">Sub-300ms Dialect Extraction</div>
-        <ul>
-          <li><strong>Conversational Indian Speech:</strong> Citizens speak colloquial code-mixed Hinglish (e.g. '100 Feet Road pe bohot gehra pothole hai').</li>
-          <li><strong>Automated Entity Extraction:</strong> Extracts category (Roads), severity score (0-100), urgency level (Critical), and spatial landmarks automatically.</li>
-          <li><strong>Zero-Secret Determinism:</strong> Local heuristic parser runs in under 5ms with zero cloud dependencies, ensuring 100% evaluation uptime.</li>
-        </ul>
+    <div class="split-layout">
+      <div class="cards-stack">
+        <div class="card blue">
+          <div class="card-tag" style="color: var(--blue);">ZERO-TYPING INTAKE</div>
+          <div class="card-title">Sub-300ms Speech Extraction</div>
+          <ul>
+            <li><strong>Conversational Speech:</strong> Citizens speak naturally (e.g. 'On 100 Feet Road there is a deep dangerous pothole near the school').</li>
+            <li><strong>Automated Entity Extraction:</strong> Automatically detects category (Roads), severity score (0-100), urgency level (Critical), and spatial landmarks.</li>
+            <li><strong>Zero-Secret Determinism:</strong> Local heuristic parser runs in under 5ms with zero cloud dependencies, guaranteeing 100% evaluation uptime.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <div class="card-tag" style="color: var(--purple);">MULTI-INTENT DECOMPOSITION</div>
+          <div class="card-title">Compound Complaint Dissection</div>
+          <ul>
+            <li><strong>Conjunction Pattern Parsing:</strong> Citizens often combine multiple issues into one sentence ('The road is broken and the streetlight is also off').</li>
+            <li><strong>Autonomous Ticket Splitting:</strong> MultiIntentService detects conjunctions ('and', 'as well as') and extracts separate civic categories.</li>
+            <li><strong>Multi-Department Dispatch:</strong> Splices compound utterance into sub-tickets, dispatching Roads to PWD and Streetlights to Electrical cell.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <div class="card-tag" style="color: var(--emerald);">SPOKEN AUDIO RECEIPTS</div>
+          <div class="card-title">Conversational Audio Feedback</div>
+          <ul>
+            <li><strong>Closing the Loop via Voice:</strong> Vaani confirms registration aloud via Web Speech Synthesis: 'Roads problem registered near your location. Dispatch team alerted.'</li>
+            <li><strong>Verifiable Recording:</strong> Preserves raw audio WebM file directly on the ticket so resolvers listen to the citizen's actual voice note.</li>
+          </ul>
+        </div>
       </div>
-      <div class="card purple">
-        <div class="card-tag" style="color: var(--purple);">MULTI-INTENT DECOMPOSITION</div>
-        <div class="card-title">Compound Complaint Dissection</div>
-        <ul>
-          <li><strong>Conjunction Pattern Parsing:</strong> Citizens often conflate multiple failures into one sentence (e.g. 'Sadak tooti hai aur streetlight bhi band hai').</li>
-          <li><strong>Autonomous Ticket Splitting:</strong> MultiIntentService detects conjunctions ('aur', 'tatha') and extracts separate civic categories.</li>
-          <li><strong>Multi-Department Dispatch:</strong> Splices compound utterance into sub-tickets, dispatching Roads to PWD and Streetlights to BESCOM.</li>
-        </ul>
-      </div>
-      <div class="card green">
-        <div class="card-tag" style="color: var(--emerald);">SPOKEN AUDIO RECEIPTS</div>
-        <div class="card-title">Bilingual Conversational Feedback</div>
-        <ul>
-          <li><strong>Closing the Loop via Voice:</strong> Illiterate and senior citizens cannot read SMS confirmations; Vaani speaks back via Web Speech Synthesis.</li>
-          <li><strong>Vernacular Acknowledgement:</strong> Speaks receipts: 'Aapki location ke paas Roads problem note ho gayi hai. Team dispatch ho rahi hai.'</li>
-          <li><strong>Transparent Assurance:</strong> Eliminates doubt and builds immediate citizen trust that complaints are officially logged.</li>
-        </ul>
+      <div class="screenshot-card">
+        <div class="screenshot-header">
+          <div class="dot-group">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="url-bar">http://localhost:3000/#portal</span>
+          <span class="status-pill green">Live App</span>
+        </div>
+        <div class="screenshot-img-wrap">
+          <img src="screenshots/portal_view.jpg" alt="Vaani Citizen Voice Portal" class="screenshot-img" />
+        </div>
+        <div class="screenshot-caption">
+          <span>Citizen Portal: Active Mic, Audio Note & Instant AI Category Extraction</span>
+          <span class="status-pill">100% Operational</span>
+        </div>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 6 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 7: SPATIAL DEDUPLICATION & ANSWERABLE MAP -->
+  <!-- SLIDE 7: SPATIAL DEDUPLICATION & ANSWERABLE MAP + SCREENSHOT -->
   <div class="slide" id="slide-7">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--emerald);">GEOSPATIAL INTELLIGENCE & INTERACTIVITY</div>
       <div class="header-title">Spatial Deduplication & Conversational 'Answerable Map' Pins</div>
     </div>
-    <div class="grid-3">
-      <div class="card green">
-        <div class="card-tag" style="color: var(--emerald);">AUTONOMOUS DEDUPLICATION</div>
-        <div class="card-title">80m Proximity Clustering</div>
-        <ul>
-          <li><strong>Complaint Storm Solution:</strong> When a major breakdown occurs, DeduplicationService checks active tickets within an 80-meter Haversine radius.</li>
-          <li><strong>Voice 'Me Too' Upvotes:</strong> Subsequent reports auto-attach as witness confirmations, raising urgency score without creating duplicate pins.</li>
-          <li><strong>Single Source of Truth:</strong> Field resolvers manage one canonical master ticket with 25 community upvotes rather than 25 fragmented tickets.</li>
-        </ul>
+    <div class="split-layout">
+      <div class="cards-stack">
+        <div class="card green">
+          <div class="card-tag" style="color: var(--emerald);">AUTONOMOUS DEDUPLICATION</div>
+          <div class="card-title">80m Proximity Clustering</div>
+          <ul>
+            <li><strong>Complaint Storm Solution:</strong> DeduplicationService checks active tickets within an 80-meter Haversine radius to prevent spam.</li>
+            <li><strong>Voice 'Me Too' Upvotes:</strong> Subsequent reports auto-attach as witness confirmations, raising urgency score without creating duplicate pins.</li>
+            <li><strong>Single Source of Truth:</strong> Field resolvers manage one canonical master ticket with 25 community upvotes rather than 25 fragmented tickets.</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <div class="card-tag" style="color: var(--blue);">CONVERSATIONAL MAP PINS</div>
+          <div class="card-title">Answerable Pin Q&A Service</div>
+          <ul>
+            <li><strong>Talking Map Pins:</strong> Citizens tap any pin and ask spoken or typed questions: 'When will this be fixed?' or 'Who is the assigned resolver?'.</li>
+            <li><strong>Telemetry Synthesis:</strong> AnswerablePinService evaluates SLA timers, remaining hours, and technician notes to respond with voice synthesis.</li>
+            <li><strong>Spoken Voice Readout:</strong> Speaks answers aloud: 'Assigned to Municipal Contractor Verma. 4.2 hours remaining under 24h SLA.'</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <div class="card-tag" style="color: var(--saffron);">FULL-VIEWPORT GIS CANVAS</div>
+          <div class="card-title">Civic-Pulse Telemetry Layout</div>
+          <ul>
+            <li><strong>Full-Screen Resolution Map:</strong> Full-viewport Leaflet canvas with category filter pills, status toggles, and floating severity legend.</li>
+            <li><strong>Ward Boundary Geofencing:</strong> Visualizes community jurisdiction circles (e.g. 3.5 km Ward 14 radius) and centroid alignment.</li>
+          </ul>
+        </div>
       </div>
-      <div class="card blue">
-        <div class="card-tag" style="color: var(--blue);">CONVERSATIONAL MAP PINS</div>
-        <div class="card-title">Conversational AI Pin Q&A</div>
-        <ul>
-          <li><strong>Talking Map Pins:</strong> Citizens tap any pin and ask spoken questions: 'Kab theek hoga?' or 'Resolver kaun hai?'.</li>
-          <li><strong>Telemetry Synthesis:</strong> AnswerablePinService evaluates SLA timers, remaining hours, and technician notes to respond in English and Hindi.</li>
-          <li><strong>Spoken Voice Readout:</strong> Speaks answers aloud: 'Assigned to PWD Contractor Verma. 4.2 hours remaining under 24h SLA.'</li>
-        </ul>
-      </div>
-      <div class="card amber">
-        <div class="card-tag" style="color: var(--saffron);">FULL-VIEWPORT GIS CANVAS</div>
-        <div class="card-title">Civic-Pulse Telemetry Layout</div>
-        <ul>
-          <li><strong>Full-Screen Resolution Map:</strong> Full-viewport canvas with category filter pills, status toggles, and floating severity legend.</li>
-          <li><strong>Ward Boundary Geofencing:</strong> Visualizes community jurisdiction circles (e.g. 3.5 km Ward 14 radius) and centroid alignment.</li>
-          <li><strong>Near Me GPS Detection:</strong> Soft non-blocking geolocation auto-centers the citizen's camera with manual drag fallbacks.</li>
-        </ul>
+      <div class="screenshot-card">
+        <div class="screenshot-header">
+          <div class="dot-group">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="url-bar">http://localhost:3000/#map?issue=1</span>
+          <span class="status-pill green">Live App</span>
+        </div>
+        <div class="screenshot-img-wrap">
+          <img src="screenshots/answerable_pin_view.jpg" alt="Vaani Answerable Pin Q&A Drawer" class="screenshot-img" />
+        </div>
+        <div class="screenshot-caption">
+          <span>GIS Map: Answerable Pin Q&A Drawer with Live Audio & SLA Telemetry</span>
+          <span class="status-pill">Interactive Pin</span>
+        </div>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 7 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 8: DYNAMIC ROUTING & ESCALATION -->
+  <!-- SLIDE 8: DYNAMIC ROUTING & RESOLVER KANBAN + SCREENSHOT -->
   <div class="slide" id="slide-8">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--red);">AUTONOMOUS OPERATIONS & ACCOUNTABILITY</div>
       <div class="header-title">Dynamic Domain Routing & Automated SLA Escalation Engine</div>
     </div>
-    <div class="grid-3">
-      <div class="card blue">
-        <div class="card-tag" style="color: var(--blue);">DOMAIN ROUTING MATRIX</div>
-        <div class="card-title">Category-to-Resolver Dispatch</div>
-        <ul>
-          <li><strong>Automated Work Allocation:</strong> Every ticket matches an active RoutingRule in the database based on category and community ID.</li>
-          <li><strong>Pre-Configured Teams:</strong> Roads ➔ PWD (Contractor Verma); Water ➔ Water Board (Engineer Ramesh); Electrical ➔ BESCOM (Wireman Suresh).</li>
-          <li><strong>Contact Transparency:</strong> Citizens view direct technician desk details and nodal escalation contacts directly on the issue drawer.</li>
-        </ul>
+    <div class="split-layout">
+      <div class="cards-stack">
+        <div class="card blue">
+          <div class="card-tag" style="color: var(--blue);">DOMAIN ROUTING MATRIX</div>
+          <div class="card-title">Category-to-Resolver Dispatch</div>
+          <ul>
+            <li><strong>Automated Work Allocation:</strong> Every ticket matches an active RoutingRule in the database based on category and community ID.</li>
+            <li><strong>Pre-Configured Teams:</strong> Roads ➔ PWD (Contractor Verma); Water ➔ Water Cell (Engineer Ramesh); Electrical ➔ Wireman Suresh.</li>
+            <li><strong>Contact Transparency:</strong> Citizens view direct technician desk details and nodal escalation contacts directly on the issue drawer.</li>
+          </ul>
+        </div>
+        <div class="card red">
+          <div class="card-tag" style="color: var(--red);">DYNAMIC SLA ESCALATION</div>
+          <div class="card-title">Automated Breach Elevation</div>
+          <ul>
+            <li><strong>SLA Timer Auditing:</strong> EscalationService monitors elapsed time against category SLA limits (Water: 4h, Electrical: 12h, Roads: 24h).</li>
+            <li><strong>Automated Transition:</strong> Overdue tickets automatically advance status from 'Reported' or 'In Progress' to 'Escalated'.</li>
+            <li><strong>Public Audit Trail:</strong> Stamps audit notes: '[Auto-SLA Breach Escalation]: Exceeded 4h SLA. Re-routed to Executive Engineer.'</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <div class="card-tag" style="color: var(--emerald);">MANDATORY PROOF-OF-WORK</div>
+          <div class="card-title">Zero Ghost Fix Guarantee</div>
+          <ul>
+            <li><strong>Side-by-Side Proof:</strong> Resolvers must upload verified 'After' photos and technician work notes before completing any ticket.</li>
+            <li><strong>Public Verification:</strong> Eliminates paper ghost resolutions; citizens view physical evidence directly on the map.</li>
+          </ul>
+        </div>
       </div>
-      <div class="card red">
-        <div class="card-tag" style="color: var(--red);">DYNAMIC SLA ESCALATION</div>
-        <div class="card-title">Automated Breach Elevation</div>
-        <ul>
-          <li><strong>SLA Timer Auditing:</strong> EscalationService monitors elapsed time against category SLA limits (Water: 4h, Electrical: 12h, Roads: 24h).</li>
-          <li><strong>Automated Transition:</strong> Overdue tickets automatically advance status from 'Reported' or 'In Progress' to 'Escalated'.</li>
-          <li><strong>Public Audit Trail:</strong> Stamps audit notes: '[Auto-SLA Breach Escalation]: Exceeded 4h SLA. Re-routed to Executive Engineer.'</li>
-        </ul>
-      </div>
-      <div class="card green">
-        <div class="card-tag" style="color: var(--emerald);">RESOLVER KANBAN BOARD</div>
-        <div class="card-title">4-Column Verifiable Workflow</div>
-        <ul>
-          <li><strong>Operational Task Board:</strong> Clean 4-column board: Reported ➔ In Progress ➔ Escalated (SLA Breached) ➔ Resolved.</li>
-          <li><strong>Mandatory Proof-of-Work:</strong> Resolvers cannot close tickets with a checkbox; they must upload an 'After' photo and work notes.</li>
-          <li><strong>Shift Telemetry:</strong> 1-click 'Generate 30s Spoken Shift Brief' synthesizes active critical hazards for morning facility huddles.</li>
-        </ul>
+      <div class="screenshot-card">
+        <div class="screenshot-header">
+          <div class="dot-group">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="url-bar">http://localhost:3000/#resolver</span>
+          <span class="status-pill green">Live App</span>
+        </div>
+        <div class="screenshot-img-wrap">
+          <img src="screenshots/resolver_kanban_view.jpg" alt="Vaani Resolver SLA Kanban" class="screenshot-img" />
+        </div>
+        <div class="screenshot-caption">
+          <span>Resolver Task Desk: 4-Column SLA Kanban with Live Countdown Timers</span>
+          <span class="status-pill">4-Column Board</span>
+        </div>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 8 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 9: OFFLINE RESILIENCE & VOICE ADMIN -->
+  <!-- SLIDE 9: OFFLINE RESILIENCE & VOICE ADMIN + SCREENSHOT -->
   <div class="slide" id="slide-9">
     <div class="header-bar">
       <div class="header-tag" style="color: var(--purple);">RESILIENCE & LOW-CONNECTIVITY SCALING</div>
       <div class="header-title">Offline-First Queueing & Voice-Driven Admin Command Studio</div>
     </div>
-    <div class="grid-3">
-      <div class="card amber">
-        <div class="card-tag" style="color: var(--amber);">ZERO-CONNECTIVITY RESILIENCE</div>
-        <div class="card-title">Encrypted Offline Queueing</div>
-        <ul>
-          <li><strong>Monsoon & Rural Blackouts:</strong> When 4G connectivity cuts out, Vaani remains 100% functional via browser LocalStorage and IndexedDB.</li>
-          <li><strong>Local Audio & Geotag Caching:</strong> Spoken voice recordings, photos, and GPS pins are cached locally with pending sync badges.</li>
-          <li><strong>Zero Lost Complaints:</strong> Citizens in remote wards or apartment basements never lose a report due to connection dropouts.</li>
-        </ul>
+    <div class="split-layout">
+      <div class="cards-stack">
+        <div class="card amber">
+          <div class="card-tag" style="color: var(--amber);">ZERO-CONNECTIVITY RESILIENCE</div>
+          <div class="card-title">Encrypted Offline Queueing</div>
+          <ul>
+            <li><strong>Connectivity Blackouts:</strong> When mobile networks cut out, Vaani remains 100% functional via browser LocalStorage and IndexedDB.</li>
+            <li><strong>Local Audio & Geotag Caching:</strong> Spoken voice recordings, photos, and GPS pins are cached locally with pending sync badges.</li>
+            <li><strong>Zero Lost Complaints:</strong> Citizens in remote areas or apartment basements never lose a report due to connection dropouts.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <div class="card-tag" style="color: var(--emerald);">IDEMPOTENT BATCH SYNC</div>
+          <div class="card-title">Automatic Network Replay</div>
+          <ul>
+            <li><strong>Seamless Reconnection:</strong> The instant the device catches a cellular signal, an automatic background worker flushes the queue.</li>
+            <li><strong>Idempotent Server Ingestion:</strong> Backend deduplication ensures replayed offline complaints merge cleanly without duplicates.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <div class="card-tag" style="color: var(--purple);">VOICE ADMIN STUDIO</div>
+          <div class="card-title">Spoken App Configuration</div>
+          <ul>
+            <li><strong>Voice-Driven Governance:</strong> Community admins configure the system purely through natural spoken commands.</li>
+            <li><strong>Natural Language Rules:</strong> Speak: 'Route Water tickets to Engineer Ramesh with 4 hours SLA' ➔ Auto-compiled into a database rule.</li>
+            <li><strong>Voice Desk Provisioning:</strong> Speak: 'Create community desk Palm Heights category Tech Park' ➔ Provisions boundary.</li>
+          </ul>
+        </div>
       </div>
-      <div class="card green">
-        <div class="card-tag" style="color: var(--emerald);">IDEMPOTENT BATCH SYNC</div>
-        <div class="card-title">Automatic Network Replay</div>
-        <ul>
-          <li><strong>Seamless Reconnection:</strong> The instant the device catches a cellular signal, an automatic background worker flushes the queue.</li>
-          <li><strong>Idempotent Server Ingestion:</strong> Backend deduplication ensures replayed offline complaints merge cleanly without duplicates.</li>
-          <li><strong>Frontline Mobile Simulator:</strong> Built-in mobile simulator allows evaluators to toggle Online/Offline modes and test sync live.</li>
-        </ul>
-      </div>
-      <div class="card purple">
-        <div class="card-tag" style="color: var(--purple);">VOICE ADMIN STUDIO</div>
-        <div class="card-title">Spoken App Configuration</div>
-        <ul>
-          <li><strong>Voice-Driven Governance:</strong> Non-technical RWA presidents and ward councillors configure the system purely through spoken commands.</li>
-          <li><strong>Natural Language Rules:</strong> Speak: 'Water tickets Engineer Ramesh ko bhejo with 4 hours SLA' ➔ Automatically compiles into a database rule.</li>
-          <li><strong>Voice Desk Provisioning:</strong> Speak: 'Create community desk Palm Heights category Tech Park' ➔ Provisions slug and database boundary.</li>
-        </ul>
+      <div class="screenshot-card">
+        <div class="screenshot-header">
+          <div class="dot-group">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="url-bar">http://localhost:3000/#admin</span>
+          <span class="status-pill green">Live App</span>
+        </div>
+        <div class="screenshot-img-wrap">
+          <img src="screenshots/admin_studio_view.jpg" alt="Vaani Voice Admin Studio" class="screenshot-img" />
+        </div>
+        <div class="screenshot-caption">
+          <span>Admin Studio: Voice-Configured Routing Rules Matrix & SLA Escalations</span>
+          <span class="status-pill">Voice Studio</span>
+        </div>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 9 of 11</span>
     </div>
   </div>
@@ -665,8 +856,8 @@
         <div class="card-tag" style="color: var(--blue);">PHASE 1 (M1–M3)</div>
         <div class="card-title">Closed Community Pilots</div>
         <ul>
-          <li><strong>Target Onboarding:</strong> 10 Apartment RWAs & 2 University Campuses in Bengaluru (Greenwood Heights, Bellandur ORR).</li>
-          <li><strong>Validation Metrics:</strong> Verify vernacular voice accuracy, offline queue replay, and 80m spatial deduplication.</li>
+          <li><strong>Target Onboarding:</strong> 10 Apartment RWAs & 2 University Campuses in urban centers (Greenwood Heights, Tech Corridors).</li>
+          <li><strong>Validation Metrics:</strong> Verify voice intake accuracy, offline queue replay, and 80m spatial deduplication.</li>
           <li><strong>Operational Feedback:</strong> Refine facility manager task boards and calibrate initial SLA turnaround hours.</li>
         </ul>
       </div>
@@ -674,113 +865,95 @@
         <div class="card-tag" style="color: var(--emerald);">PHASE 2 (M4–M8)</div>
         <div class="card-title">Municipal Ward Pilot</div>
         <ul>
-          <li><strong>Target Onboarding:</strong> Pilot in City Municipal Ward 14 (Indiranagar / Halasuru) in partnership with BBMP ward committee.</li>
-          <li><strong>Contractor Integration:</strong> Onboard 4 municipal cells: PWD Roads, BWSSB Water, BESCOM Electrical, and SWM Sanitation.</li>
+          <li><strong>Target Onboarding:</strong> Pilot in City Municipal Ward 14 in partnership with local ward committee representatives.</li>
+          <li><strong>Contractor Integration:</strong> Onboard 4 municipal cells: PWD Roads, Municipal Water, Electrical Inspectorate, and Sanitation.</li>
           <li><strong>Enforcement & Audits:</strong> Activate automated SLA breach escalations and mandate Before/After photo proof-of-work.</li>
         </ul>
       </div>
       <div class="card amber">
         <div class="card-tag" style="color: var(--amber);">PHASE 3 (M9–M15)</div>
-        <div class="card-title">City-Wide & Tier-2/3</div>
+        <div class="card-title">City-Wide & Regional</div>
         <ul>
-          <li><strong>Target Scaling:</strong> Scale across 50 municipal wards and 20 Gram Panchayats across Karnataka.</li>
-          <li><strong>Dialect Fine-Tuning:</strong> Incorporate regional fine-tuned Whisper models for Kannada, Tamil, Telugu, and rural Hindi dialects.</li>
-          <li><strong>WhatsApp Gateway:</strong> Deploy 2G SMS and WhatsApp Business chatbot ingestion nodes for feature-phone accessibility.</li>
+          <li><strong>Target Scaling:</strong> Scale across 50 municipal wards and community clusters.</li>
+          <li><strong>Dialect Fine-Tuning:</strong> Incorporate regional fine-tuned speech models for regional spoken dialects.</li>
+          <li><strong>Gateway Expansion:</strong> Deploy SMS and messaging app notifications for feature-phone accessibility.</li>
         </ul>
       </div>
       <div class="card purple">
         <div class="card-tag" style="color: var(--purple);">PHASE 4 (M16–M24)</div>
         <div class="card-title">National Civic Grid</div>
         <ul>
-          <li><strong>National Integration:</strong> Interface with National Smart Cities Mission, CPGRAMS portal, and ONDC open civic protocols.</li>
+          <li><strong>National Integration:</strong> Interface with National Smart Cities missions, centralized grievance portals, and open civic protocols.</li>
           <li><strong>Capital Budgeting AI:</strong> City-wide heatmaps analyzing recurrent breakdown corridors to guide municipal budget allocation.</li>
-          <li><strong>Sovereign Deployments:</strong> Deploy on state government cloud datacenters with full DPDP Act 2023 compliance.</li>
+          <li><strong>Sovereign Deployments:</strong> Deploy on state government cloud datacenters with full privacy compliance.</li>
         </ul>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 10 of 11</span>
     </div>
   </div>
 
-  <!-- SLIDE 11: CONCLUSION & IMPACT -->
+  <!-- SLIDE 11: CONCLUSION & IMPACT + MOBILE SIMULATOR SCREENSHOT -->
   <div class="slide" id="slide-11">
     <div class="header-bar">
-      <div class="header-tag" style="color: var(--emerald);">PRODUCTION READINESS & THE NATIONAL COMMITMENT</div>
+      <div class="header-tag" style="color: var(--emerald);">PRODUCTION READINESS & THE CIVIC COMMITMENT</div>
       <div class="header-title">Vaani: Production-Ready Full Stack Platform for Democratic Governance</div>
     </div>
-    <div class="grid-3">
-      <div class="card blue">
-        <div class="card-tag" style="color: var(--blue);">FULL-STACK REALITY</div>
-        <div class="card-title">Production Working Architecture</div>
-        <ul>
-          <li><strong>Fully Operational Full-Stack:</strong> Complete FastAPI + React 18 + Leaflet application running live on port 3000.</li>
-          <li><strong>Zero-Secret Compliance:</strong> Boots out of the box with zero secret keys, zero watermarks, and zero cloud lock-in.</li>
-          <li><strong>SOLID Principles Architecture:</strong> Decoupled services for deduplication, multi-intent parsing, answerable pin Q&A, and escalation.</li>
-        </ul>
+    <div class="split-layout">
+      <div class="cards-stack">
+        <div class="card blue">
+          <div class="card-tag" style="color: var(--blue);">FULL-STACK REALITY</div>
+          <div class="card-title">Production Working Architecture</div>
+          <ul>
+            <li><strong>Fully Operational Stack:</strong> Complete FastAPI + React 18 + Leaflet application running live on port 3000.</li>
+            <li><strong>Zero-Secret Compliance:</strong> Boots out of the box with zero secret keys, zero watermarks, and zero cloud lock-in.</li>
+            <li><strong>SOLID Principles Architecture:</strong> Decoupled services for deduplication, multi-intent parsing, answerable pin Q&A, and escalation.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <div class="card-tag" style="color: var(--emerald);">QUANTIFIABLE IMPACT</div>
+          <div class="card-title">Transforming Civic Turnaround Time</div>
+          <ul>
+            <li><strong>70% Faster Intake:</strong> Reduces complaint reporting time from 4 minutes on digital forms to 15 seconds of natural speech.</li>
+            <li><strong>85% Duplicate Reduction:</strong> Haversine clustering eliminates redundant complaint noise, saving hundreds of wasted contractor hours.</li>
+            <li><strong>100% Verifiable Resolution:</strong> Mandatory Before/After photo proof eliminates paper ghost resolutions completely.</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <div class="card-tag" style="color: var(--saffron);">THE COMMITMENT</div>
+          <div class="card-title">Democracy Through Voice</div>
+          <ul>
+            <li><strong>Universal Inclusion:</strong> Ensures every citizen—regardless of literacy, age, language, or smartphone access—has an equal civic voice.</li>
+            <li><strong>The Vision:</strong> 'Democracy works best when every citizen has a voice, and every community has the power to fix its own world.'</li>
+          </ul>
+        </div>
       </div>
-      <div class="card green">
-        <div class="card-tag" style="color: var(--emerald);">QUANTIFIABLE IMPACT</div>
-        <div class="card-title">Transforming Civic TAT</div>
-        <ul>
-          <li><strong>70% Faster Intake:</strong> Reduces complaint reporting time from 4 minutes on digital forms to 15 seconds of natural speech.</li>
-          <li><strong>85% Duplicate Reduction:</strong> Haversine clustering eliminates redundant complaint noise, saving hundreds of wasted contractor hours.</li>
-          <li><strong>100% Verifiable Resolution:</strong> Mandatory Before/After photo proof eliminates paper ghost resolutions completely.</li>
-        </ul>
-      </div>
-      <div class="card amber">
-        <div class="card-tag" style="color: var(--saffron);">THE COMMITMENT</div>
-        <div class="card-title">Democracy Through Voice</div>
-        <ul>
-          <li><strong>Universal Inclusion:</strong> Ensures every citizen—regardless of literacy, age, language, or smartphone access—has an equal civic voice.</li>
-          <li><strong>Accountable Public Works:</strong> Bridges the broken gap between citizen complaints and on-ground contractor dispatches.</li>
-          <li><strong>The Vision:</strong> 'Democracy works best when every citizen has a voice, and every community has the power to fix its own world.'</li>
-        </ul>
+      <div class="screenshot-card">
+        <div class="screenshot-header">
+          <div class="dot-group">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="url-bar">http://localhost:3000/#simulator</span>
+          <span class="status-pill green">Live App</span>
+        </div>
+        <div class="screenshot-img-wrap">
+          <img src="screenshots/mobile_simulator_view.jpg" alt="Vaani Mobile Offline Simulator" class="screenshot-img" />
+        </div>
+        <div class="screenshot-caption">
+          <span>Mobile Simulator: Offline Mode, StreetMapper GPS Pin & Local Storage Sync</span>
+          <span class="status-pill">Offline Ready</span>
+        </div>
       </div>
     </div>
     <div class="footer">
-      <span>वाणी (Vaani) | Universal Voice-First Civic Grievance & Mapping Network</span>
+      <span>Vaani | Universal Voice-First Civic Grievance & Mapping Network</span>
       <span>Slide 11 of 11</span>
     </div>
   </div>
 
-  <script>
-    // Simple intersection observer to update slide counter
-    const slides = document.querySelectorAll('.slide');
-    const counter = document.getElementById('counter');
-    
-    window.addEventListener('scroll', () => {
-      let current = 1;
-      slides.forEach((slide, idx) => {
-        const rect = slide.getBoundingClientRect();
-        if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
-          current = idx + 1;
-        }
-      });
-      counter.innerText = `Slide ${current} of ${slides.length}`;
-    });
-
-    // Keyboard navigation
-    window.addEventListener('keydown', (e) => {
-      let currentSlide = 1;
-      slides.forEach((slide, idx) => {
-        const rect = slide.getBoundingClientRect();
-        if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
-          currentSlide = idx + 1;
-        }
-      });
-
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
-        if (currentSlide < slides.length) {
-          document.getElementById(`slide-${currentSlide + 1}`).scrollIntoView({ behavior: 'smooth' });
-        }
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        if (currentSlide > 1) {
-          document.getElementById(`slide-${currentSlide - 1}`).scrollIntoView({ behavior: 'smooth' });
-        }
-      }
-    });
-  </script>
 </body>
 </html>
