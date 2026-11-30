@@ -12,18 +12,17 @@ def build_deck():
     
     prs = Presentation(base_template)
     
-    # Color Palette matching Vaani & Sanjeevini
     COLOR_BG = RGBColor(255, 255, 255)
     COLOR_DARK_TEXT = RGBColor(15, 23, 42)      # Slate 900
     COLOR_MUTED_TEXT = RGBColor(100, 116, 139)   # Slate 500
     COLOR_BODY_TEXT = RGBColor(30, 41, 59)       # Slate 800
-    COLOR_PRIMARY_BLUE = RGBColor(29, 78, 216)   # Blue 700 (Vaani Primary)
-    COLOR_EMERALD = RGBColor(5, 150, 105)        # Emerald 600 (Verified)
-    COLOR_SAFFRON = RGBColor(234, 88, 12)        # Orange 600 (Civic Warmth)
-    COLOR_RED = RGBColor(220, 38, 38)            # Red 600 (Hazard / Critical)
-    COLOR_AMBER = RGBColor(217, 119, 6)          # Amber 600 (Warning)
-    COLOR_PURPLE = RGBColor(124, 58, 237)        # Violet 600 (Escalated)
-    COLOR_INDIGO = RGBColor(67, 56, 202)         # Indigo 700 (Conversational AI)
+    COLOR_PRIMARY_BLUE = RGBColor(29, 78, 216)   # Blue 700
+    COLOR_EMERALD = RGBColor(5, 150, 105)        # Emerald 600
+    COLOR_SAFFRON = RGBColor(234, 88, 12)        # Orange 600
+    COLOR_RED = RGBColor(220, 38, 38)            # Red 600
+    COLOR_AMBER = RGBColor(217, 119, 6)          # Amber 600
+    COLOR_PURPLE = RGBColor(124, 58, 237)        # Violet 600
+    COLOR_INDIGO = RGBColor(67, 56, 202)         # Indigo 700
     
     COLOR_CARD_FILL = RGBColor(248, 250, 252)    # Slate 50
     COLOR_CARD_BORDER = RGBColor(226, 232, 240)  # Slate 200
@@ -42,7 +41,7 @@ def build_deck():
             sp.getparent().remove(sp)
 
     def add_header(slide, tag_text, title_text, tag_color=COLOR_PRIMARY_BLUE):
-        tb = slide.shapes.add_textbox(Inches(0.8), Inches(0.4), Inches(11.73), Inches(0.9))
+        tb = slide.shapes.add_textbox(Inches(0.8), Inches(0.4), Inches(11.73), Inches(0.85))
         tf = tb.text_frame
         tf.word_wrap = True
         tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
@@ -57,7 +56,7 @@ def build_deck():
         p_title = tf.add_paragraph()
         p_title.text = title_text
         p_title.font.name = FONT_NAME
-        p_title.font.size = Pt(22)
+        p_title.font.size = Pt(21)
         p_title.font.bold = True
         p_title.font.color.rgb = COLOR_DARK_TEXT
 
@@ -79,18 +78,28 @@ def build_deck():
         card.line.width = Pt(1.5)
         return card
 
-    card_top3 = Inches(1.45)
-    card_h3 = Inches(5.3)
+    card_top3 = Inches(1.4)
+    card_h3 = Inches(5.35)
     card_w3 = Inches(3.64)
     card_gap3 = Inches(0.4)
 
-    card_top4 = Inches(1.45)
-    card_h4 = Inches(5.3)
+    card_top4 = Inches(1.4)
+    card_h4 = Inches(5.35)
     card_w4 = Inches(2.68)
     card_gap4 = Inches(0.33)
 
+    # Split layout metrics
+    split_w = Inches(5.55)
+    split_h1 = Inches(2.55)
+    split_top1 = Inches(1.4)
+    split_h2 = Inches(2.65)
+    split_top2 = Inches(4.1)
+    img_left = Inches(6.75)
+    img_w = Inches(5.78)
+    img_h = Inches(5.35)
+
     # -------------------------------------------------------------------------
-    # SLIDE 1: TITLE / COVER SLIDE
+    # SLIDE 1: COVER
     # -------------------------------------------------------------------------
     s1 = prs.slides[0]
     clear_slide(s1)
@@ -152,27 +161,27 @@ def build_deck():
     p_foot.font.color.rgb = RGBColor(148, 163, 184)
 
     # -------------------------------------------------------------------------
-    # SLIDE 2: THE CORE PROBLEM (COVER THE PROBLEM)
+    # SLIDE 2: THE PROBLEM (BULLETS)
     # -------------------------------------------------------------------------
     s2 = prs.slides[1]
     clear_slide(s2)
-    add_header(s2, "THE PROBLEM & GOVERNANCE BREAKDOWN", "The Civic Emergency: Why Everyday Infrastructure Stays Broken", COLOR_RED)
+    add_header(s2, "THE CORE PROBLEM", "The Civic Emergency: Why Everyday Infrastructure Stays Broken", COLOR_RED)
 
     cards_s2 = [
-        ("THE DIGITAL DIVIDE", "Digital Form Exclusion", COLOR_RED, COLOR_BORDER_RED, [
-            ("Form Fatigue Barrier:", "Complex portals with 12 mandatory dropdown fields cause an immediate 78% drop-off rate among citizens."),
-            ("Senior Citizen Disenfranchisement:", "Elderly residents and non-tech citizens cannot file online tickets and must travel physically to ward offices."),
-            ("Voice as a Universal Right:", "Democratic participation must not depend on typing literacy; native speech is the only universal on-ramp.")
+        ("FORM FATIGUE", "Digital Form Exclusion", COLOR_RED, COLOR_BORDER_RED, [
+            ("78% Drop-Off Rate:", "12 mandatory dropdown fields cause citizens to abandon reports before submitting."),
+            ("Senior Exclusion:", "Elderly and non-technical residents cannot navigate bureaucratic mobile menus."),
+            ("Voice Solution:", "Natural speech provides an instant, universal on-ramp without requiring typing literacy.")
         ]),
-        ("CHAOTIC NOISE CHANNELS", "The WhatsApp Group Blackhole", COLOR_AMBER, COLOR_BORDER_AMBER, [
-            ("Unstructured Dumps:", "Complaints arrive via chaotic WhatsApp groups and paper ledgers where critical safety hazards drown in chatter."),
-            ("Zero Structured SLAs:", "Informally posted complaints lack unique tracking IDs, assigned contractor accountability, and resolution timers."),
-            ("Lost Accountability:", "Ward administrators have no verifiable mechanism to track which contractor owns which repair.")
+        ("INFORMAL CHANNELS", "WhatsApp Noise Blackhole", COLOR_AMBER, COLOR_BORDER_AMBER, [
+            ("Zero Tracking:", "Civic complaints posted in chat groups drown in casual messaging scrolls."),
+            ("No Structured SLAs:", "Informal reports lack assigned resolver ownership, timestamps, and accountability."),
+            ("Lost Accountability:", "Ward supervisors have no structured record to verify maintenance progress.")
         ]),
-        ("COMPLAINT STORMS", "Redundant Chaos & Zero Proof", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
-            ("Duplication Crisis:", "A single burst water pipe triggers 40 redundant complaints, overwhelming municipal dispatcher bandwidth."),
-            ("Paper Ghost Fixes:", "Contractors routinely close open tickets on paper without verifiable proof of physical repairs."),
-            ("Erosion of Public Faith:", "Citizens receive opaque ticket numbers with zero updates, destroying trust in civic governance.")
+        ("DUPLICATION CHAOS", "Redundant Storms & Ghost Fixes", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
+            ("Duplicate Storms:", "A single pipe burst triggers 40 identical tickets, paralyzing dispatchers."),
+            ("Paper Ghost Fixes:", "Contractors mark complaints completed on paper without photographic evidence."),
+            ("Eroded Public Faith:", "Citizens receive black-hole reference numbers with zero transparency.")
         ])
     ]
 
@@ -182,21 +191,18 @@ def build_deck():
         tb = s2.shapes.add_textbox(c_left + Inches(0.25), card_top3 + Inches(0.25), card_w3 - Inches(0.5), card_h3 - Inches(0.5))
         tf = tb.text_frame
         tf.word_wrap = True
-
         p = tf.paragraphs[0]
         p.text = tag
         p.font.name = FONT_NAME
-        p.font.size = Pt(11)
+        p.font.size = Pt(10.5)
         p.font.bold = True
         p.font.color.rgb = tag_c
-
         p = tf.add_paragraph()
         p.text = title
         p.font.name = FONT_NAME
-        p.font.size = Pt(15)
+        p.font.size = Pt(14)
         p.font.bold = True
         p.font.color.rgb = COLOR_DARK_TEXT
-
         for bt, bd in bullets:
             p = tf.add_paragraph()
             p.text = f"• {bt} "
@@ -211,56 +217,53 @@ def build_deck():
     add_footer(s2, 2, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 3: 4 PILLARS OF VAANI (THE SOLUTION)
+    # SLIDE 3: OUR USERS (BULLETS)
     # -------------------------------------------------------------------------
     s3 = prs.slides[2]
     clear_slide(s3)
-    add_header(s3, "HOLISTIC PLATFORM STRATEGY", "The Vaani Ecosystem: 4 Pillars of Resilient Community Governance", COLOR_EMERALD)
+    add_header(s3, "OUR USERS", "Who Vaani Serves: Complete Alignment Across the Civic Spectrum", COLOR_PRIMARY_BLUE)
 
-    pillars = [
-        ("PILLAR 1", "Voice-First Ingestion", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
-            ("Natural Voice Speech:", "One-tap spoken intake supporting natural voice and regional dialects with 200ms heuristic extraction."),
-            ("Multi-Intent Decomposition:", "Splits compound complaints (e.g. pothole + dark street) into discrete, independent sub-tickets."),
-            ("Conversational Receipts:", "Spoken audio playback reads back confirmations in plain, conversational language.")
+    personas = [
+        ("USER 1", "Frontline Citizens", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
+            ("Demographics:", "Commuters, delivery riders, senior citizens, and residential neighbors."),
+            ("Pain Point:", "Frustrated by complex dropdown forms and lack of response updates."),
+            ("Vaani Fix:", "Speak naturally for 10 seconds, get audio confirmation, track on map.")
         ]),
-        ("PILLAR 2", "Spatial Deduplication", COLOR_EMERALD, COLOR_BORDER_GREEN, [
-            ("Haversine Proximity:", "Automatically groups reports within 80m into a single canonical master ticket."),
-            ("Voice 'Me Too' Upvotes:", "Neighbors confirm existing issues with voice notes, dynamically boosting urgency score."),
-            ("Answerable Map Pins:", "Conversational pins answer citizen questions directly from live telemetry.")
+        ("USER 2", "Community Admins", COLOR_EMERALD, COLOR_BORDER_GREEN, [
+            ("Demographics:", "Apartment RWA presidents, ward committee members, campus wardens."),
+            ("Pain Point:", "Overwhelmed by WhatsApp chat noise with no audit trails for contractor tasks."),
+            ("Vaani Fix:", "Unified dashboard, spoken rule creation, automated SLA escalations.")
         ]),
-        ("PILLAR 3", "Verifiable Proof-of-Work", COLOR_SAFFRON, COLOR_BORDER_AMBER, [
-            ("Side-by-Side Proof:", "Resolvers must upload verified 'After' photos alongside original 'Before' reports."),
-            ("Technician Work Notes:", "Mandatory work logs (e.g. replaced 6 luminaires) recorded in public audit trails."),
-            ("Zero Ghost Fixes:", "Completely prevents bureaucratic paper-closing of unresolved civic hazards.")
+        ("USER 3", "Field Resolvers", COLOR_AMBER, COLOR_BORDER_AMBER, [
+            ("Demographics:", "Road repair crews, electricians, plumbers, sanitation health teams."),
+            ("Pain Point:", "Vague location descriptions, duplicate dispatches, paperwork overhead."),
+            ("Vaani Fix:", "Structured task queue, original audio notes, 1-tap After photo upload.")
         ]),
-        ("PILLAR 4", "Universal Plug-and-Play", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
-            ("Rapid Provisioning:", "Self-serve setup for Apartment RWAs, Campuses, and Wards in 30 seconds."),
-            ("Routing Matrix:", "Configurable SLA hours and assigned resolver desks for Water, Roads, Sanitation, etc."),
-            ("Voice Admin Studio:", "Admins configure routing and audit overdue SLAs simply by speaking commands.")
+        ("USER 4", "Nodal Officers", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
+            ("Demographics:", "Executive engineers, municipal health heads, ward commissioners."),
+            ("Pain Point:", "Delayed visibility into overdue hazards and unmonitored contractor delays."),
+            ("Vaani Fix:", "Automated multi-tier escalation triggers, SLA heatmaps, capital budgeting data.")
         ])
     ]
 
-    for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(pillars):
+    for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(personas):
         c_left = Inches(0.8) + idx * (card_w4 + card_gap4)
         create_card(s3, c_left, card_top4, card_w4, card_h4, p_border)
         tb = s3.shapes.add_textbox(c_left + Inches(0.2), card_top4 + Inches(0.25), card_w4 - Inches(0.4), card_h4 - Inches(0.5))
         tf = tb.text_frame
         tf.word_wrap = True
-
         p = tf.paragraphs[0]
         p.text = p_tag
         p.font.name = FONT_NAME
         p.font.size = Pt(10)
         p.font.bold = True
         p.font.color.rgb = p_color
-
         p = tf.add_paragraph()
         p.text = p_title
         p.font.name = FONT_NAME
-        p.font.size = Pt(14)
+        p.font.size = Pt(13.5)
         p.font.bold = True
         p.font.color.rgb = COLOR_DARK_TEXT
-
         for bt, bd in p_bullets:
             p = tf.add_paragraph()
             p.text = f"• {bt} "
@@ -275,56 +278,57 @@ def build_deck():
     add_footer(s3, 3, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 4: USERS & STAKEHOLDERS (COVER YOUR USERS)
+    # SLIDE 4: WHAT IT DEPENDS ON (BULLETS)
     # -------------------------------------------------------------------------
     s4 = prs.slides[3]
     clear_slide(s4)
-    add_header(s4, "USER PERSONAS & STAKEHOLDERS", "Who Vaani Serves: Complete Alignment Across the Civic Spectrum", COLOR_PRIMARY_BLUE)
+    add_header(s4, "SYSTEM ARCHITECTURE", "What Vaani Depends On: Technical, Geospatial & Operational Layers", COLOR_INDIGO)
 
-    personas = [
-        ("PERSONA 1", "Frontline Citizens", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
-            ("Core Demographics:", "Commuters, senior citizens, delivery riders, daily pedestrians, and residential neighbors."),
-            ("Primary Pain Points:", "Form fatigue, frustration with bureaucratic dropdowns, lack of updates on reported issues."),
-            ("How Vaani Empowers Them:", "Tap mic, speak naturally, receive spoken confirmation, and track real-time progress on map.")
+    deps = [
+        ("SPEECH LAYER", "Web & AI Ingestion", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
+            ("Web Speech API:", "Native client-side speech recognition with zero cloud billing."),
+            ("MediaRecorder:", "Captures compressed WebM audio chunks for verifiable archival proof."),
+            ("Local Heuristics:", "150+ civic keywords dictionary for sub-10ms offline fallback."),
+            ("Gemini 1.5 Flash:", "High-precision cloud multimodal model for deep normalization.")
         ]),
-        ("PERSONA 2", "Community Admins", COLOR_EMERALD, COLOR_BORDER_GREEN, [
-            ("Core Demographics:", "Apartment RWA Presidents, Ward Committee members, Community Leaders, Campus Wardens."),
-            ("Primary Pain Points:", "Overwhelmed by WhatsApp message noise, no audit trail for contractor spending, inability to enforce SLAs."),
-            ("How Vaani Empowers Them:", "Unified governance console, voice-driven rule configuration, automated SLA breach escalations.")
+        ("GEOSPATIAL", "Open GIS Infrastructure", COLOR_EMERALD, COLOR_BORDER_GREEN, [
+            ("OpenStreetMap:", "Watermark-free, zero-key vector base tiles styled for clarity."),
+            ("Leaflet Engine:", "Lightweight client-side GIS managing pins, filters, and geofence circles."),
+            ("Haversine Formula:", "Real-time distance calculation auto-merging duplicates within 80m."),
+            ("Soft Geolocation:", "Non-blocking GPS positioning with manual pin drag override.")
         ]),
-        ("PERSONA 3", "Field Resolvers", COLOR_AMBER, COLOR_BORDER_AMBER, [
-            ("Core Demographics:", "PWD road contractors, municipal wiremen/electricians, water supply plumbers, sanitation health workers."),
-            ("Primary Pain Points:", "Ambiguous complaint descriptions, redundant duplicate dispatches, lack of clear landmark directions."),
-            ("How Vaani Empowers Them:", "Structured mobile task queue, voice note playback, landmark GPS coordinates, 1-tap photo proof upload.")
+        ("DATA STORAGE", "Dual-Database Engine", COLOR_AMBER, COLOR_BORDER_AMBER, [
+            ("SQLite (Edge):", "Zero-config embedded relational database for instant evaluation."),
+            ("PostgreSQL (Cloud):", "ACID cloud database with spatial indexing and connection pools."),
+            ("SQLAlchemy 2.0:", "Typed ORM with cascade deletions, indexing, and migration schema."),
+            ("Pydantic v2:", "Strict runtime validation enforcing typed API schemas and models.")
         ]),
-        ("PERSONA 4", "Municipal Nodal Officers", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
-            ("Core Demographics:", "Assistant Executive Engineers (AEE), Chief Health Officers (CHO), Municipal Commissioners, Ward Officers."),
-            ("Primary Pain Points:", "Delayed visibility into chronic infrastructure failures, lack of accountability for contractor delays."),
-            ("How Vaani Empowers Them:", "Automated multi-tier escalation triggers, SLA compliance telemetry, capital budgeting heatmaps.")
+        ("RESILIENCE", "Offline-First Design", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
+            ("IndexedDB Storage:", "Browser storage caches audio, photos, and GPS during blackouts."),
+            ("Idempotent Sync:", "Background worker auto-flushes queued tickets once signal returns."),
+            ("Zero Packet Loss:", "Guarantees no dropped complaints in basements or remote wards."),
+            ("Contractor Cells:", "Structured routing rules enforce departmental resolution timers.")
         ])
     ]
 
-    for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(personas):
+    for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(deps):
         c_left = Inches(0.8) + idx * (card_w4 + card_gap4)
         create_card(s4, c_left, card_top4, card_w4, card_h4, p_border)
         tb = s4.shapes.add_textbox(c_left + Inches(0.2), card_top4 + Inches(0.25), card_w4 - Inches(0.4), card_h4 - Inches(0.5))
         tf = tb.text_frame
         tf.word_wrap = True
-
         p = tf.paragraphs[0]
         p.text = p_tag
         p.font.name = FONT_NAME
         p.font.size = Pt(10)
         p.font.bold = True
         p.font.color.rgb = p_color
-
         p = tf.add_paragraph()
         p.text = p_title
         p.font.name = FONT_NAME
-        p.font.size = Pt(14)
+        p.font.size = Pt(13.5)
         p.font.bold = True
         p.font.color.rgb = COLOR_DARK_TEXT
-
         for bt, bd in p_bullets:
             p = tf.add_paragraph()
             p.text = f"• {bt} "
@@ -339,107 +343,32 @@ def build_deck():
     add_footer(s4, 4, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 5: WHAT IT DEPENDS ON (TECHNICAL DEPENDENCIES)
+    # SLIDE 5: PAGE 1 - CITIZEN VOICE PORTAL (#portal)
     # -------------------------------------------------------------------------
     s5 = prs.slides[4]
     clear_slide(s5)
-    add_header(s5, "SYSTEM ARCHITECTURE & FOUNDATIONS", "What Vaani Depends On: Technical, Geospatial & Operational Layers", COLOR_INDIGO)
+    add_header(s5, "PAGE 1: CITIZEN INGESTION INTERFACE", "Citizen Voice Portal: One-Tap Ingestion & Instant AI Triage", COLOR_PRIMARY_BLUE)
 
-    deps = [
-        ("SPEECH & AUDIO LAYER", "Native Web & AI Ingestion", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
-            ("W3C Web Speech API:", "Native browser speech recognition providing zero-latency client-side voice-to-text without external billing."),
-            ("MediaRecorder Audio API:", "Captures compressed WebM audio blobs for direct playback and archival audit verification."),
-            ("Zero-Secret Heuristic Fallback:", "Rule-based NLP regex dictionary parsing 150+ civic keywords when offline or unauthenticated."),
-            ("Google Gemini 1.5 Flash:", "High-precision cloud multimodal model used dynamically for deep dialect normalization when API key is set.")
-        ]),
-        ("GEOSPATIAL & MAPPING", "Open GIS Infrastructure", COLOR_EMERALD, COLOR_BORDER_GREEN, [
-            ("OpenStreetMap Vector Tiles:", "Zero-key, watermark-free vector base tiles styled with modern civic contrast and desaturation filters."),
-            ("Leaflet & React-Leaflet:", "Lightweight GIS rendering engine managing pins, boundary circles, and responsive pan/zoom."),
-            ("CARTO Positron Fallback:", "Optional enterprise vector tile support via VITE_CARTO_KEY configuration."),
-            ("Haversine Proximity:", "Spherical geometry algorithms computing real-time distance for deduplication.")
-        ]),
-        ("PERSISTENCE & SCHEMAS", "Dual-Database Architecture", COLOR_AMBER, COLOR_BORDER_AMBER, [
-            ("SQLite Local Edge Engine:", "Zero-config embedded relational DB ensuring instant evaluation out of the box."),
-            ("PostgreSQL Production:", "ACID-compliant cloud database with foreign key integrity, indexation, and connection pooling."),
-            ("SQLAlchemy 2.0 ORM:", "Strict typed ORM with cascade deletions, automated migrations, and schema integrity."),
-            ("Pydantic v2 Contracts:", "Strict runtime schema validation enforcing typed API request and response data models.")
-        ]),
-        ("NETWORK & RESILIENCE", "Offline-First Design", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
-            ("Mobile Broadband (4G/5G):", "Primary transport for live telemetry, spatial streaming, and dispatch routing."),
-            ("IndexedDB Offline Cache:", "Browser storage queueing voice notes, photos, and coordinates during connectivity blackouts."),
-            ("Idempotent Sync Worker:", "Background processor guaranteeing zero packet loss upon cellular reconnection."),
-            ("Workforce Operations:", "Reliance on municipal contractor dispatch cells and escalation enforcement.")
-        ])
-    ]
-
-    for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(deps):
-        c_left = Inches(0.8) + idx * (card_w4 + card_gap4)
-        create_card(s5, c_left, card_top4, card_w4, card_h4, p_border)
-        tb = s5.shapes.add_textbox(c_left + Inches(0.2), card_top4 + Inches(0.25), card_w4 - Inches(0.4), card_h4 - Inches(0.5))
-        tf = tb.text_frame
-        tf.word_wrap = True
-
-        p = tf.paragraphs[0]
-        p.text = p_tag
-        p.font.name = FONT_NAME
-        p.font.size = Pt(10)
-        p.font.bold = True
-        p.font.color.rgb = p_color
-
-        p = tf.add_paragraph()
-        p.text = p_title
-        p.font.name = FONT_NAME
-        p.font.size = Pt(14)
-        p.font.bold = True
-        p.font.color.rgb = COLOR_DARK_TEXT
-
-        for bt, bd in p_bullets:
-            p = tf.add_paragraph()
-            p.text = f"• {bt} "
-            p.font.name = FONT_NAME
-            p.font.size = Pt(9)
-            p.font.bold = True
-            p.font.color.rgb = COLOR_DARK_TEXT
-            r = p.add_run()
-            r.text = bd
-            r.font.bold = False
-            r.font.color.rgb = COLOR_BODY_TEXT
-    add_footer(s5, 5, 11)
-
-    # -------------------------------------------------------------------------
-    # SLIDE 6: FRONTLINE VOICE AI + SCREENSHOT (PORTAL VIEW)
-    # -------------------------------------------------------------------------
-    s6 = prs.slides[5]
-    clear_slide(s6)
-    add_header(s6, "FRONTLINE NATURAL LANGUAGE PROCESSING", "Voice-First Ingestion & Real-Time AI Telemetry Extraction", COLOR_PRIMARY_BLUE)
-
-    split_card_w = Inches(5.6)
-    split_card_top1 = Inches(1.45)
-    split_card_h1 = Inches(2.55)
-    split_card_top2 = Inches(4.15)
-    split_card_h2 = Inches(2.6)
-
-    # Card 1: Zero-Typing Intake
-    create_card(s6, Inches(0.8), split_card_top1, split_card_w, split_card_h1, COLOR_BORDER_BLUE)
-    tb = s6.shapes.add_textbox(Inches(1.05), split_card_top1 + Inches(0.2), split_card_w - Inches(0.5), split_card_h1 - Inches(0.4))
+    create_card(s5, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_BLUE)
+    tb = s5.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "ZERO-TYPING INTAKE"
+    p.text = "FEATURE HIGHLIGHTS"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_PRIMARY_BLUE
     p = tf.add_paragraph()
-    p.text = "Sub-300ms Speech & Entity Extraction"
+    p.text = "Voice Recording & AI Extraction"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Conversational Speech:", "Citizens speak naturally (e.g. 'On 100 Feet Road there is a deep dangerous pothole near the school')."),
-        ("Automated Entity Extraction:", "Automatically extracts category (Roads), severity score (0-100), urgency (Critical), and spatial landmarks."),
-        ("Zero-Secret Determinism:", "Local heuristic parser runs in under 5ms with zero cloud dependencies, ensuring 100% evaluation uptime.")
+        ("Active Mic Ingestion:", "Hold or tap to record spoken civic grievances via MediaRecorder."),
+        ("Sub-300ms Extraction:", "Automatically classifies Category (Roads, Water, Electrical, Waste)."),
+        ("Severity & Landmarks:", "Computes Urgency score (0-100) and extracts location landmarks.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -452,27 +381,26 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Card 2: Multi-Intent & Spoken Receipts
-    create_card(s6, Inches(0.8), split_card_top2, split_card_w, split_card_h2, COLOR_BORDER_PURPLE)
-    tb = s6.shapes.add_textbox(Inches(1.05), split_card_top2 + Inches(0.2), split_card_w - Inches(0.5), split_card_h2 - Inches(0.4))
+    create_card(s5, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_PURPLE)
+    tb = s5.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "MULTI-INTENT & SPOKEN AUDIO RECEIPTS"
+    p.text = "COMPOUND EXTRACTION"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_PURPLE
     p = tf.add_paragraph()
-    p.text = "Compound Splitting & Spoken Feedback"
+    p.text = "Multi-Intent Splitting & Audio Receipts"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Compound Complaint Dissection:", "MultiIntentService detects conjunctions ('and', 'as well as') and extracts separate civic categories."),
-        ("Multi-Department Dispatch:", "Splices compound utterance into sub-tickets, dispatching Roads to PWD and Streetlights to Electrical cell."),
-        ("Spoken Feedback:", "Speaks back confirmations via Web Speech Synthesis: 'Roads problem registered near your location. Dispatch team alerted.'")
+        ("Multi-Intent Splitting:", "Automatically splits compound statements into separate sub-tickets."),
+        ("Audio Receipt Synthesis:", "Speaks back confirmation: 'Roads problem registered near your location.'"),
+        ("Verified Ticket Queue:", "Real-time ticket list with status chips, priority, and audio player.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -485,41 +413,148 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Right: Screenshot (Portal View)
-    s6.shapes.add_picture(
+    s5.shapes.add_picture(
         os.path.join(screenshots_dir, "portal_view.jpg"),
-        Inches(6.8), Inches(1.45), Inches(5.73), Inches(5.3)
+        img_left, card_top3, img_w, img_h
+    )
+    add_footer(s5, 5, 11)
+
+    # -------------------------------------------------------------------------
+    # SLIDE 6: PAGE 2 - INTERACTIVE CIVIC GIS MAP (#map)
+    # -------------------------------------------------------------------------
+    s6 = prs.slides[5]
+    clear_slide(s6)
+    add_header(s6, "PAGE 2: GEOSPATIAL INTELLIGENCE", "Interactive Civic Map: Geospatial Telemetry & Deduplication", COLOR_EMERALD)
+
+    create_card(s6, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_GREEN)
+    tb = s6.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = "MAP HIGHLIGHTS"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(9.5)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_EMERALD
+    p = tf.add_paragraph()
+    p.text = "Full-Viewport GIS Visualization"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(13)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_DARK_TEXT
+    for bt, bd in [
+        ("OpenStreetMap Canvas:", "High-performance vector tiles with responsive pan/zoom."),
+        ("Categorized Pins:", "Distinct color-coded pins for Roads, Water, Electrical, Waste, etc."),
+        ("Jurisdiction Geofence:", "Visualizes municipal ward boundaries (3.5km radius circle).")
+    ]:
+        p = tf.add_paragraph()
+        p.text = f"• {bt} "
+        p.font.name = FONT_NAME
+        p.font.size = Pt(8.5)
+        p.font.bold = True
+        p.font.color.rgb = COLOR_DARK_TEXT
+        r = p.add_run()
+        r.text = bd
+        r.font.bold = False
+        r.font.color.rgb = COLOR_BODY_TEXT
+
+    create_card(s6, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_BLUE)
+    tb = s6.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = "SPATIAL DEDUPLICATION"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(9.5)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_PRIMARY_BLUE
+    p = tf.add_paragraph()
+    p.text = "80-Meter Proximity Clustering"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(13)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_DARK_TEXT
+    for bt, bd in [
+        ("Complaint Storm Blocker:", "Auto-groups reports within 80m into one canonical master ticket."),
+        ("Voice 'Me Too' Upvotes:", "Neighbors increment upvote counter, dynamically elevating urgency."),
+        ("Category Filter Pills:", "Instant filtering by category (All, Water, Electrical, Roads, Waste).")
+    ]:
+        p = tf.add_paragraph()
+        p.text = f"• {bt} "
+        p.font.name = FONT_NAME
+        p.font.size = Pt(8.5)
+        p.font.bold = True
+        p.font.color.rgb = COLOR_DARK_TEXT
+        r = p.add_run()
+        r.text = bd
+        r.font.bold = False
+        r.font.color.rgb = COLOR_BODY_TEXT
+
+    s6.shapes.add_picture(
+        os.path.join(screenshots_dir, "live_map_view.jpg"),
+        img_left, card_top3, img_w, img_h
     )
     add_footer(s6, 6, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 7: SPATIAL DEDUPLICATION & ANSWERABLE MAP + SCREENSHOT
+    # SLIDE 7: PAGE 3 - CONVERSATIONAL ANSWERABLE PIN (#map?issue=1)
     # -------------------------------------------------------------------------
     s7 = prs.slides[6]
     clear_slide(s7)
-    add_header(s7, "GEOSPATIAL INTELLIGENCE & INTERACTIVITY", "Spatial Deduplication & Conversational 'Answerable Map' Pins", COLOR_EMERALD)
+    add_header(s7, "PAGE 3: CONVERSATIONAL MAP PINS", "Answerable Pin Q&A Drawer: Conversational Telemetry Inquiry", COLOR_PURPLE)
 
-    # Card 1: Autonomous Deduplication
-    create_card(s7, Inches(0.8), split_card_top1, split_card_w, split_card_h1, COLOR_BORDER_GREEN)
-    tb = s7.shapes.add_textbox(Inches(1.05), split_card_top1 + Inches(0.2), split_card_w - Inches(0.5), split_card_h1 - Inches(0.4))
+    create_card(s7, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_PURPLE)
+    tb = s7.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "AUTONOMOUS DEDUPLICATION"
+    p.text = "PIN Q&A HIGHLIGHTS"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_PURPLE
+    p = tf.add_paragraph()
+    p.text = "Talking Map Pins & Live Status"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(13)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_DARK_TEXT
+    for bt, bd in [
+        ("Conversational Q&A:", "Citizens tap any pin and ask spoken questions: 'When will this be fixed?'."),
+        ("Telemetry Synthesis:", "Evaluates elapsed SLA hours, remaining time, and technician logs."),
+        ("Voice Readout:", "Speaks answer aloud: 'Assigned to Contractor Verma. 23.8h remaining.'")
+    ]:
+        p = tf.add_paragraph()
+        p.text = f"• {bt} "
+        p.font.name = FONT_NAME
+        p.font.size = Pt(8.5)
+        p.font.bold = True
+        p.font.color.rgb = COLOR_DARK_TEXT
+        r = p.add_run()
+        r.text = bd
+        r.font.bold = False
+        r.font.color.rgb = COLOR_BODY_TEXT
+
+    create_card(s7, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_GREEN)
+    tb = s7.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = "ACCOUNTABILITY"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_EMERALD
     p = tf.add_paragraph()
-    p.text = "80m Proximity Clustering"
+    p.text = "Resolver Contact & Escalation Ladder"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Complaint Storm Solution:", "When a major breakdown occurs, DeduplicationService checks active tickets within an 80-meter Haversine radius."),
-        ("Voice 'Me Too' Upvotes:", "Subsequent reports auto-attach as witness confirmations, raising urgency score without creating duplicate pins."),
-        ("Single Source of Truth:", "Field resolvers manage one canonical master ticket with community upvotes rather than fragmented duplicate tickets.")
+        ("Direct Ownership:", "Displays assigned field engineer name, department, and phone number."),
+        ("Escalation Target:", "Lists supervisory authority for automated escalation if SLA breaches."),
+        ("Interactive Audio Note:", "Allows citizens and resolvers to replay the original voice note.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -532,74 +567,39 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Card 2: Conversational Map Pins
-    create_card(s7, Inches(0.8), split_card_top2, split_card_w, split_card_h2, COLOR_BORDER_BLUE)
-    tb = s7.shapes.add_textbox(Inches(1.05), split_card_top2 + Inches(0.2), split_card_w - Inches(0.5), split_card_h2 - Inches(0.4))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = "CONVERSATIONAL MAP PINS"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(10)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_INDIGO
-    p = tf.add_paragraph()
-    p.text = "Answerable Pin Q&A Service"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(13)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_DARK_TEXT
-    for bt, bd in [
-        ("Talking Map Pins:", "Citizens tap any pin and ask spoken or typed questions: 'When will this be fixed?' or 'Who is the assigned resolver?'."),
-        ("Telemetry Synthesis:", "AnswerablePinService evaluates SLA timers, remaining hours, and technician notes to respond with voice synthesis."),
-        ("Full-Viewport GIS Canvas:", "Full-screen Leaflet canvas with category filter pills, status toggles, and ward boundary geofencing.")
-    ]:
-        p = tf.add_paragraph()
-        p.text = f"• {bt} "
-        p.font.name = FONT_NAME
-        p.font.size = Pt(8.5)
-        p.font.bold = True
-        p.font.color.rgb = COLOR_DARK_TEXT
-        r = p.add_run()
-        r.text = bd
-        r.font.bold = False
-        r.font.color.rgb = COLOR_BODY_TEXT
-
-    # Right: Screenshot (Answerable Pin View)
     s7.shapes.add_picture(
         os.path.join(screenshots_dir, "answerable_pin_view.jpg"),
-        Inches(6.8), Inches(1.45), Inches(5.73), Inches(5.3)
+        img_left, card_top3, img_w, img_h
     )
     add_footer(s7, 7, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 8: DYNAMIC ROUTING & RESOLVER KANBAN + SCREENSHOT
+    # SLIDE 8: PAGE 4 - RESOLVER SLA KANBAN BOARD (#resolver)
     # -------------------------------------------------------------------------
     s8 = prs.slides[7]
     clear_slide(s8)
-    add_header(s8, "AUTONOMOUS OPERATIONS & ACCOUNTABILITY", "Dynamic Domain Routing & Automated SLA Escalation Engine", COLOR_RED)
+    add_header(s8, "PAGE 4: FIELD RESOLUTION DESK", "Resolver Task Desk: 4-Column SLA Kanban & Proof-of-Work", COLOR_RED)
 
-    # Card 1: Domain Routing Matrix
-    create_card(s8, Inches(0.8), split_card_top1, split_card_w, split_card_h1, COLOR_BORDER_BLUE)
-    tb = s8.shapes.add_textbox(Inches(1.05), split_card_top1 + Inches(0.2), split_card_w - Inches(0.5), split_card_h1 - Inches(0.4))
+    create_card(s8, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_BLUE)
+    tb = s8.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "DOMAIN ROUTING MATRIX"
+    p.text = "KANBAN HIGHLIGHTS"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_PRIMARY_BLUE
     p = tf.add_paragraph()
-    p.text = "Category-to-Resolver Dispatch"
+    p.text = "4-Column Verifiable Workflow"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Automated Work Allocation:", "Every ticket matches an active RoutingRule in the database based on category and community ID."),
-        ("Pre-Configured Teams:", "Roads ➔ PWD (Contractor Verma); Water ➔ Water Cell (Engineer Ramesh); Electrical ➔ Wireman Suresh."),
-        ("Contact Transparency:", "Citizens view direct technician desk details and nodal escalation contacts directly on the issue drawer.")
+        ("Structured Columns:", "Reported ➔ In Progress ➔ Escalated (SLA Breached) ➔ Resolved."),
+        ("Live SLA Countdown Clocks:", "Displays ticking hours remaining or overdue badge."),
+        ("1-Tap Status Updates:", "Seamless drag-and-drop or button click to progress maintenance.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -612,27 +612,26 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Card 2: Dynamic SLA Escalation & Proof-of-Work
-    create_card(s8, Inches(0.8), split_card_top2, split_card_w, split_card_h2, COLOR_BORDER_RED)
-    tb = s8.shapes.add_textbox(Inches(1.05), split_card_top2 + Inches(0.2), split_card_w - Inches(0.5), split_card_h2 - Inches(0.4))
+    create_card(s8, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_RED)
+    tb = s8.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "DYNAMIC SLA ESCALATION & PROOF"
+    p.text = "VERIFICATION & AUDIT"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_RED
     p = tf.add_paragraph()
-    p.text = "Automated Breach Elevation & Verification"
+    p.text = "Mandatory Proof-of-Work & Audio Brief"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("SLA Timer Auditing:", "EscalationService monitors elapsed time against category SLA limits (Water: 4h, Electrical: 12h, Roads: 24h)."),
-        ("Automated Transition:", "Overdue tickets automatically advance status from 'Reported' or 'In Progress' to 'Escalated'."),
-        ("Mandatory Proof-of-Work:", "Resolvers must upload verified 'After' photos and technician work notes before completing any ticket.")
+        ("No Paper Ghost Fixes:", "Resolvers must upload verified 'After' photo and work notes."),
+        ("Spoken Shift Brief:", "1-click audio generator reads aloud critical daily hazards for work crews."),
+        ("Audit Logging:", "Public timestamped record of all dispatches, transitions, and repairs.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -645,41 +644,39 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Right: Screenshot (Resolver Kanban View)
     s8.shapes.add_picture(
         os.path.join(screenshots_dir, "resolver_kanban_view.jpg"),
-        Inches(6.8), Inches(1.45), Inches(5.73), Inches(5.3)
+        img_left, card_top3, img_w, img_h
     )
     add_footer(s8, 8, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 9: OFFLINE RESILIENCE & VOICE ADMIN + SCREENSHOT
+    # SLIDE 9: PAGE 5 - MOBILE OFFLINE SIMULATOR (#simulator)
     # -------------------------------------------------------------------------
     s9 = prs.slides[8]
     clear_slide(s9)
-    add_header(s9, "RESILIENCE & LOW-CONNECTIVITY SCALING", "Offline-First Queueing & Voice-Driven Admin Command Studio", COLOR_INDIGO)
+    add_header(s9, "PAGE 5: OFFLINE RESILIENCE", "Mobile Simulator: Draggable GPS Pin & Offline Sync Queue", COLOR_AMBER)
 
-    # Card 1: Zero-Connectivity Resilience
-    create_card(s9, Inches(0.8), split_card_top1, split_card_w, split_card_h1, COLOR_BORDER_AMBER)
-    tb = s9.shapes.add_textbox(Inches(1.05), split_card_top1 + Inches(0.2), split_card_w - Inches(0.5), split_card_h1 - Inches(0.4))
+    create_card(s9, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_AMBER)
+    tb = s9.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "ZERO-CONNECTIVITY RESILIENCE"
+    p.text = "SIMULATOR HIGHLIGHTS"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
     p.font.color.rgb = COLOR_AMBER
     p = tf.add_paragraph()
-    p.text = "Encrypted Offline Queueing & Replay"
+    p.text = "Field Phone Shell & StreetMapper"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Network Blackouts:", "When mobile connectivity cuts out, Vaani remains 100% functional via browser LocalStorage and IndexedDB."),
-        ("Local Audio & Geotag Caching:", "Spoken voice recordings, photos, and GPS pins are cached locally with pending sync badges."),
-        ("Idempotent Batch Sync:", "The moment cellular signal returns, an automatic background worker flushes the offline queue cleanly.")
+        ("Draggable StreetMapper Pin:", "Drag marker across map to instantly update GPS coordinates."),
+        ("Current Location Button:", "1-click GPS lock for field workers and walking citizens."),
+        ("Preset Civic Scenarios:", "Fast one-click testing of Potholes, Water Leaks, Garbage, Dogs.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -692,27 +689,26 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Card 2: Voice Admin Studio
-    create_card(s9, Inches(0.8), split_card_top2, split_card_w, split_card_h2, COLOR_BORDER_PURPLE)
-    tb = s9.shapes.add_textbox(Inches(1.05), split_card_top2 + Inches(0.2), split_card_w - Inches(0.5), split_card_h2 - Inches(0.4))
+    create_card(s9, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_GREEN)
+    tb = s9.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "VOICE ADMIN STUDIO"
+    p.text = "OFFLINE QUEUEING"
     p.font.name = FONT_NAME
-    p.font.size = Pt(10)
+    p.font.size = Pt(9.5)
     p.font.bold = True
-    p.font.color.rgb = COLOR_PURPLE
+    p.font.color.rgb = COLOR_EMERALD
     p = tf.add_paragraph()
-    p.text = "Spoken App Configuration & Auditing"
+    p.text = "Encrypted Storage & Replay Worker"
     p.font.name = FONT_NAME
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = COLOR_DARK_TEXT
     for bt, bd in [
-        ("Voice-Driven Governance:", "Community admins configure the system purely through natural spoken commands."),
-        ("Natural Language Rules:", "Speak: 'Route Water tickets to Engineer Ramesh with 4 hours SLA' ➔ Automatically compiles into a database rule."),
-        ("Voice Desk Provisioning:", "Speak: 'Create community desk Palm Heights category Tech Park' ➔ Provisions slug and database boundary.")
+        ("Offline Toggle:", "Simulate field network drops and basements with instant UI toggle."),
+        ("Local Cache Storage:", "Audio notes and geotagged issues queue in browser storage."),
+        ("Idempotent Auto-Sync:", "Automatically replays queue upon reconnecting with zero data loss.")
     ]:
         p = tf.add_paragraph()
         p.text = f"• {bt} "
@@ -725,64 +721,137 @@ def build_deck():
         r.font.bold = False
         r.font.color.rgb = COLOR_BODY_TEXT
 
-    # Right: Screenshot (Admin Studio View)
     s9.shapes.add_picture(
-        os.path.join(screenshots_dir, "admin_studio_view.jpg"),
-        Inches(6.8), Inches(1.45), Inches(5.73), Inches(5.3)
+        os.path.join(screenshots_dir, "mobile_simulator_view.jpg"),
+        img_left, card_top3, img_w, img_h
     )
     add_footer(s9, 9, 11)
 
     # -------------------------------------------------------------------------
-    # SLIDE 10: LAUNCH PLAN & ROADMAP (COVER YOUR LAUNCH PLAN)
+    # SLIDE 10: PAGE 6 - VOICE ADMIN STUDIO (#admin)
     # -------------------------------------------------------------------------
     s10 = prs.slides[9]
     clear_slide(s10)
-    add_header(s10, "GO-TO-MARKET & DEPLOYMENT STRATEGY", "The Phased Launch Plan: From Gated Communities to National Grid", COLOR_PRIMARY_BLUE)
+    add_header(s10, "PAGE 6: GOVERNANCE & AUTOMATION", "Voice Admin Studio: Spoken Rule Creation & Escalations", COLOR_PURPLE)
+
+    create_card(s10, Inches(0.8), split_top1, split_w, split_h1, COLOR_BORDER_PURPLE)
+    tb = s10.shapes.add_textbox(Inches(1.05), split_top1 + Inches(0.18), split_w - Inches(0.5), split_h1 - Inches(0.35))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = "STUDIO HIGHLIGHTS"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(9.5)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_PURPLE
+    p = tf.add_paragraph()
+    p.text = "Spoken Command Console"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(13)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_DARK_TEXT
+    for bt, bd in [
+        ("Voice-Driven Config:", "Speak: 'Route Water tickets to Engineer Ramesh with 4 hours SLA'."),
+        ("Auto-Rule Generation:", "Parses spoken command into a live database routing rule."),
+        ("Spoken Provisioning:", "Speak: 'Create community desk Palm Heights category Tech Park'.")
+    ]:
+        p = tf.add_paragraph()
+        p.text = f"• {bt} "
+        p.font.name = FONT_NAME
+        p.font.size = Pt(8.5)
+        p.font.bold = True
+        p.font.color.rgb = COLOR_DARK_TEXT
+        r = p.add_run()
+        r.text = bd
+        r.font.bold = False
+        r.font.color.rgb = COLOR_BODY_TEXT
+
+    create_card(s10, Inches(0.8), split_top2, split_w, split_h2, COLOR_BORDER_RED)
+    tb = s10.shapes.add_textbox(Inches(1.05), split_top2 + Inches(0.18), split_w - Inches(0.5), split_h2 - Inches(0.35))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = "RULES & AUDITS"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(9.5)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_RED
+    p = tf.add_paragraph()
+    p.text = "Routing Rules Matrix & SLA Escalator"
+    p.font.name = FONT_NAME
+    p.font.size = Pt(13)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_DARK_TEXT
+    for bt, bd in [
+        ("Active Routing Matrix:", "View category, assigned resolver, phone, and SLA limit."),
+        ("1-Click SLA Escalator:", "Instant button audits all open tickets and escalates overdue ones."),
+        ("Live System Logs:", "Real-time streaming log of voice commands, parses, and dispatches.")
+    ]:
+        p = tf.add_paragraph()
+        p.text = f"• {bt} "
+        p.font.name = FONT_NAME
+        p.font.size = Pt(8.5)
+        p.font.bold = True
+        p.font.color.rgb = COLOR_DARK_TEXT
+        r = p.add_run()
+        r.text = bd
+        r.font.bold = False
+        r.font.color.rgb = COLOR_BODY_TEXT
+
+    s10.shapes.add_picture(
+        os.path.join(screenshots_dir, "admin_studio_view.jpg"),
+        img_left, card_top3, img_w, img_h
+    )
+    add_footer(s10, 10, 11)
+
+    # -------------------------------------------------------------------------
+    # SLIDE 11: LAUNCH PLAN & IMPACT (BULLETS)
+    # -------------------------------------------------------------------------
+    s11 = prs.slides[10]
+    clear_slide(s11)
+    add_header(s11, "LAUNCH PLAN & UNIT ECONOMICS", "Phased Rollout Plan, Sustainable Economics & Civic Vision", COLOR_EMERALD)
 
     phases = [
-        ("PHASE 1 (M1–M3)", "Closed Community Pilots", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
-            ("Target Onboarding:", "10 Apartment RWAs & 2 University Campuses in urban centers (Greenwood Heights, Bellandur ORR)."),
-            ("Validation Metrics:", "Verify voice transcription accuracy, offline queue replay, and 80m spatial deduplication."),
-            ("Operational Feedback:", "Refine facility manager task boards and calibrate initial SLA turnaround hours.")
+        ("PHASE 1 (M1–M3)", "Closed Pilots", COLOR_PRIMARY_BLUE, COLOR_BORDER_BLUE, [
+            ("Target:", "10 Apartment RWAs & 2 University Campuses in urban centers."),
+            ("Validation:", "Voice accuracy, 80m deduplication, and offline queue sync."),
+            ("Operations:", "Calibrate initial SLA turnaround hours per category.")
         ]),
         ("PHASE 2 (M4–M8)", "Municipal Ward Pilot", COLOR_EMERALD, COLOR_BORDER_GREEN, [
-            ("Target Onboarding:", "Pilot in City Municipal Ward 14 in partnership with local ward committee representatives."),
-            ("Contractor Integration:", "Onboard 4 municipal cells: PWD Roads, Municipal Water, Electrical Inspectorate, and Sanitation."),
-            ("Enforcement & Audits:", "Activate automated SLA breach escalations and mandate Before/After photo proof-of-work.")
+            ("Target:", "Pilot in City Municipal Ward 14 with BBMP ward committee."),
+            ("Integration:", "4 municipal cells: Roads, Water, Electrical, Sanitation."),
+            ("Enforcement:", "Activate automated SLA breach escalations & photo proof.")
         ]),
-        ("PHASE 3 (M9–M15)", "City-Wide & Regional", COLOR_AMBER, COLOR_BORDER_AMBER, [
-            ("Target Scaling:", "Scale across 50 municipal wards and community clusters."),
-            ("Dialect Fine-Tuning:", "Incorporate regional fine-tuned speech models for regional spoken dialects."),
-            ("Gateway Expansion:", "Deploy SMS and messaging app notifications for feature-phone accessibility.")
+        ("PHASE 3 (M9–M15)", "City-Wide Scaling", COLOR_AMBER, COLOR_BORDER_AMBER, [
+            ("Target:", "Scale across 50 municipal wards and community clusters."),
+            ("Fine-Tuning:", "Fine-tune speech recognition models for regional dialects."),
+            ("Gateways:", "Deploy SMS & WhatsApp notification alerts for non-smartphones.")
         ]),
-        ("PHASE 4 (M16–M24)", "National Civic Grid", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
-            ("National Integration:", "Interface with National Smart Cities missions, centralized grievance portals, and open civic protocols."),
-            ("Capital Budgeting AI:", "City-wide heatmaps analyzing recurrent breakdown corridors to guide municipal budget allocation."),
-            ("Sovereign Deployments:", "Deploy on state government cloud datacenters with full privacy compliance.")
+        ("ECONOMICS & VISION", "Sustainable Civic Impact", COLOR_PURPLE, COLOR_BORDER_PURPLE, [
+            ("$0.003 / Ticket:", "Blended client-side compute keeps ticket costs below 25 paise."),
+            ("82% Gross Margin:", "Self-sustaining model for community & municipal SaaS."),
+            ("Democratic Vision:", "'Democracy works best when every citizen has a voice.'")
         ])
     ]
 
     for idx, (p_tag, p_title, p_color, p_border, p_bullets) in enumerate(phases):
         c_left = Inches(0.8) + idx * (card_w4 + card_gap4)
-        create_card(s10, c_left, card_top4, card_w4, card_h4, p_border)
-        tb = s10.shapes.add_textbox(c_left + Inches(0.2), card_top4 + Inches(0.25), card_w4 - Inches(0.4), card_h4 - Inches(0.5))
+        create_card(s11, c_left, card_top4, card_w4, card_h4, p_border)
+        tb = s11.shapes.add_textbox(c_left + Inches(0.2), card_top4 + Inches(0.25), card_w4 - Inches(0.4), card_h4 - Inches(0.5))
         tf = tb.text_frame
         tf.word_wrap = True
-
         p = tf.paragraphs[0]
         p.text = p_tag
         p.font.name = FONT_NAME
         p.font.size = Pt(10)
         p.font.bold = True
         p.font.color.rgb = p_color
-
         p = tf.add_paragraph()
         p.text = p_title
         p.font.name = FONT_NAME
-        p.font.size = Pt(14)
+        p.font.size = Pt(13.5)
         p.font.bold = True
         p.font.color.rgb = COLOR_DARK_TEXT
-
         for bt, bd in p_bullets:
             p = tf.add_paragraph()
             p.text = f"• {bt} "
@@ -794,90 +863,10 @@ def build_deck():
             r.text = bd
             r.font.bold = False
             r.font.color.rgb = COLOR_BODY_TEXT
-    add_footer(s10, 10, 11)
-
-    # -------------------------------------------------------------------------
-    # SLIDE 11: CONCLUSION & IMPACT + MOBILE SIMULATOR SCREENSHOT
-    # -------------------------------------------------------------------------
-    s11 = prs.slides[10]
-    clear_slide(s11)
-    add_header(s11, "PRODUCTION READINESS & THE CIVIC COMMITMENT", "Vaani: Production-Ready Full Stack Platform for Democratic Governance", COLOR_EMERALD)
-
-    # Card 1: Full-Stack Reality
-    create_card(s11, Inches(0.8), split_card_top1, split_card_w, split_card_h1, COLOR_BORDER_BLUE)
-    tb = s11.shapes.add_textbox(Inches(1.05), split_card_top1 + Inches(0.2), split_card_w - Inches(0.5), split_card_h1 - Inches(0.4))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = "FULL-STACK REALITY"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(10)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_PRIMARY_BLUE
-    p = tf.add_paragraph()
-    p.text = "Production Working Architecture"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(13)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_DARK_TEXT
-    for bt, bd in [
-        ("Fully Operational Stack:", "Complete FastAPI + React 18 + Leaflet application running live on port 3000."),
-        ("Zero-Secret Compliance:", "Boots out of the box with zero secret keys, zero watermarks, and zero cloud lock-in."),
-        ("SOLID Principles Architecture:", "Decoupled services for deduplication, multi-intent parsing, answerable pin Q&A, and escalation.")
-    ]:
-        p = tf.add_paragraph()
-        p.text = f"• {bt} "
-        p.font.name = FONT_NAME
-        p.font.size = Pt(8.5)
-        p.font.bold = True
-        p.font.color.rgb = COLOR_DARK_TEXT
-        r = p.add_run()
-        r.text = bd
-        r.font.bold = False
-        r.font.color.rgb = COLOR_BODY_TEXT
-
-    # Card 2: Quantifiable Impact & The Vision
-    create_card(s11, Inches(0.8), split_card_top2, split_card_w, split_card_h2, COLOR_BORDER_GREEN)
-    tb = s11.shapes.add_textbox(Inches(1.05), split_card_top2 + Inches(0.2), split_card_w - Inches(0.5), split_card_h2 - Inches(0.4))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = "QUANTIFIABLE IMPACT & THE COMMITMENT"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(10)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_EMERALD
-    p = tf.add_paragraph()
-    p.text = "Transforming Civic Turnaround Time"
-    p.font.name = FONT_NAME
-    p.font.size = Pt(13)
-    p.font.bold = True
-    p.font.color.rgb = COLOR_DARK_TEXT
-    for bt, bd in [
-        ("70% Faster Intake:", "Reduces complaint reporting time from 4 minutes on digital forms to 15 seconds of natural speech."),
-        ("85% Duplicate Reduction:", "Haversine clustering eliminates redundant complaint noise, saving hundreds of wasted contractor hours."),
-        ("The Democratic Vision:", "'Democracy works best when every citizen has a voice, and every community has the power to fix its own world.'")
-    ]:
-        p = tf.add_paragraph()
-        p.text = f"• {bt} "
-        p.font.name = FONT_NAME
-        p.font.size = Pt(8.5)
-        p.font.bold = True
-        p.font.color.rgb = COLOR_DARK_TEXT
-        r = p.add_run()
-        r.text = bd
-        r.font.bold = False
-        r.font.color.rgb = COLOR_BODY_TEXT
-
-    # Right: Screenshot (Mobile Simulator View)
-    s11.shapes.add_picture(
-        os.path.join(screenshots_dir, "mobile_simulator_view.jpg"),
-        Inches(6.8), Inches(1.45), Inches(5.73), Inches(5.3)
-    )
     add_footer(s11, 11, 11)
 
     prs.save(out_path)
-    print(f"Successfully generated 11-Slide Official Pitch Deck: {out_path}")
+    print(f"Successfully generated clean 11-Slide Pitch Deck: {out_path}")
 
 if __name__ == "__main__":
     build_deck()
