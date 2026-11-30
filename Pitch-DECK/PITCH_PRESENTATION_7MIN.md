@@ -2,28 +2,30 @@
 
 > **Product**: **Vaani** (Universal Voice-First Civic Grievance & Mapping Network)  
 > **Pitch Duration**: 7 Minutes (+ 3 Minutes Q&A Defense)  
-> **Format**: Less verbose, high-impact bullet points with complete live localhost application explanations and screenshots.  
-> **Artifacts**: [Vaani-Pitch-Deck.pdf](Pitch-DECK/Vaani-Pitch-Deck.pdf) (1.7 MB, 16:9), [Vaani-Pitch-Deck.pptx](Pitch-DECK/Vaani-Pitch-Deck.pptx) (4.9 MB), [deck_slides.html](Pitch-DECK/deck_slides.html).
+> **Format**: Concise, high-impact bullet points with complete live localhost application screenshots on every content slide.  
+> **Artifacts**: [Vaani-Pitch-Deck.pdf](Pitch-DECK/Vaani-Pitch-Deck.pdf) (1.6 MB, 16:9 Widescreen), [Vaani-Pitch-Deck.pptx](Pitch-DECK/Vaani-Pitch-Deck.pptx) (4.4 MB), [deck_slides.html](Pitch-DECK/deck_slides.html).
 
 ---
 
 ## 📋 Executive Overview & Timing Strategy (7:00 Total)
 
-| Time | Slide | Focus Area | Live Application Anchor |
+| Time | Slide | Focus Area | Live Application Anchor & Screenshot |
 | :--- | :--- | :--- | :--- |
-| **0:00 – 0:45** | **Slide 1 & 2** | **The Hook & Problem**: Digital form exclusion, WhatsApp noise, redundant storms. | Opening conviction |
-| **0:45 – 1:30** | **Slide 3 & 4** | **Users & Dependencies**: Citizens, Admins, Resolvers, Nodal Officers; Web Speech, GIS, SQLite. | Foundations |
-| **1:30 – 2:15** | **Slide 5** | **Page 1: Citizen Voice Portal**: Active mic intake, instant AI triage, audio notes. | `http://localhost:3000/#portal` |
-| **2:15 – 3:00** | **Slide 6** | **Page 2: Interactive Civic Map**: Full GIS canvas, 80m deduplication, category pills. | `http://localhost:3000/#map` |
-| **3:00 – 3:45** | **Slide 7** | **Page 3: Answerable Pin Drawer**: Talking pins, conversational Q&A, live SLA clock. | `http://localhost:3000/#map?issue=1` |
-| **3:45 – 4:30** | **Slide 8** | **Page 4: Resolver Task Desk**: 4-column SLA Kanban, proof-of-work, shift audio brief. | `http://localhost:3000/#resolver` |
-| **4:30 – 5:15** | **Slide 9** | **Page 5: Mobile Offline Simulator**: StreetMapper draggable GPS pin, offline sync queue. | `http://localhost:3000/#simulator` |
-| **5:15 – 6:00** | **Slide 10** | **Page 6: Voice Admin Studio**: Spoken rule generation, routing matrix, SLA escalations. | `http://localhost:3000/#admin` |
-| **6:00 – 7:00** | **Slide 11** | **Launch Plan & Economics**: 4-phase rollout, $0.003/ticket cost, closing vision. | Closing call |
+| **0:00 – 0:45** | **Slide 1** | **Cover Slide**: Universal Voice-First Civic Network. | Platform Overview |
+| **0:45 – 1:30** | **Slide 2** | **The Core Problem**: Form abandonment, WhatsApp noise, duplicate storms. | `http://localhost:3000/#portal` (`problem_feed_view.jpg`) |
+| **1:30 – 2:15** | **Slide 3** | **Our Users**: Citizens, Admins, Resolvers, Nodal Officers. | `http://localhost:3000/#resolver` (`multi_user_roles.jpg`) |
+| **2:15 – 3:00** | **Slide 4** | **System Architecture**: Speech, GIS, Dual DB, Offline resilience. | `http://localhost:3000/#map` (`system_architecture_gis.jpg`) |
+| **3:00 – 3:45** | **Slide 5** | **Page 1: Citizen Voice Portal**: Active mic intake, instant AI triage. | `http://localhost:3000/#portal` (`portal_view.jpg`) |
+| **3:45 – 4:30** | **Slide 6** | **Page 2: Interactive Civic Map**: Full GIS canvas, 80m deduplication. | `http://localhost:3000/#map` (`live_map_view.jpg`) |
+| **4:30 – 5:15** | **Slide 7** | **Page 3: Answerable Pin Drawer**: Talking pins, conversational Q&A, live SLA. | `http://localhost:3000/#map?issue=1` (`answerable_pin_view.jpg`) |
+| **5:15 – 5:45** | **Slide 8** | **Page 4: Resolver Task Desk**: 4-column SLA Kanban, proof-of-work. | `http://localhost:3000/#resolver` (`resolver_kanban_view.jpg`) |
+| **5:45 – 6:15** | **Slide 9** | **Page 5: Mobile Offline Simulator**: StreetMapper draggable pin, auto-sync. | `http://localhost:3000/#simulator` (`mobile_simulator_view.jpg`) |
+| **6:15 – 6:45** | **Slide 10** | **Page 6: Voice Admin Studio**: Spoken rule generation, routing matrix. | `http://localhost:3000/#admin` (`admin_studio_view.jpg`) |
+| **6:45 – 7:00** | **Slide 11** | **Launch Plan & Economics**: 4-phase rollout, $0.003/ticket cost, vision. | 4-Phase Roadmap & Unit Economics |
 
 ---
 
-## 🎯 11-Slide Deck: High-Impact Bullet Points & Page Walkthroughs
+## 🎯 11-Slide Deck: Concise Bullet Points & Localhost Page Walkthroughs
 
 ---
 
@@ -36,69 +38,57 @@
 ---
 
 ### Slide 2: The Core Problem: Why Everyday Infrastructure Stays Broken
-- **Digital Form Exclusion**:
-  - **78% Drop-Off**: 12 mandatory dropdown fields cause citizens to abandon reports before submitting.
-  - **Senior Exclusion**: Elderly and non-technical residents cannot navigate bureaucratic mobile menus.
-  - **Voice Solution**: Natural speech provides an instant, universal on-ramp without requiring typing literacy.
-- **WhatsApp Noise Blackhole**:
-  - **Zero Tracking**: Civic complaints posted in chat groups drown in casual messaging scrolls.
-  - **No Structured SLAs**: Informal reports lack assigned resolver ownership, timestamps, and accountability.
-  - **Lost Accountability**: Ward supervisors have no structured record to verify maintenance progress.
-- **Duplication Chaos & Ghost Fixes**:
-  - **Duplicate Storms**: A single pipe burst triggers 40 identical tickets, paralyzing dispatchers.
-  - **Paper Ghost Fixes**: Contractors mark complaints completed on paper without photographic evidence.
-  - **Eroded Public Faith**: Citizens receive black-hole reference numbers with zero transparency.
+- **Left Column: Punchy Problem Bullets**:
+  - **Form Fatigue & Digital Divide**:
+    - **78% Drop-Off Rate**: 12 mandatory dropdown fields cause citizens to abandon reports before submitting.
+    - **Senior Exclusion**: Elderly and non-technical residents cannot navigate bureaucratic mobile menus.
+    - **10-Second Voice Fix**: Natural speech provides an instant on-ramp with zero typing barriers.
+  - **Chaotic Chats & Duplication Storms**:
+    - **WhatsApp Blackhole**: Unstructured group chat complaints drown without tracking IDs or SLAs.
+    - **40x Duplicate Storms**: A single pipe burst triggers 40 redundant tickets, paralyzing dispatchers.
+    - **Zero Ghost Fixes**: Replaces unverified paper sign-offs with mandatory photographic proof-of-work.
+- **Right Column: Live Screenshot**:
+  - **URL**: `http://localhost:3000/#portal`
+  - **Screenshot**: [problem_feed_view.jpg](Pitch-DECK/screenshots/problem_feed_view.jpg)
+  - **Caption**: *Live Citizen Feed: Active Emergency Tickets (Potholes, Burst Pipes, Dark Streets, Waste)*
 
 ---
 
 ### Slide 3: Who Vaani Serves: Complete Alignment Across the Civic Spectrum
-- **1. Frontline Citizens**:
-  - **Profile**: Commuters, delivery riders, senior citizens, and residential neighbors.
-  - **Need**: Frustrated by complex dropdown forms and lack of response updates.
-  - **Vaani Fix**: Speak naturally for 10 seconds, get audio confirmation, track on map.
-- **2. Community Admins**:
-  - **Profile**: Apartment RWA presidents, ward committee members, campus wardens.
-  - **Need**: Overwhelmed by WhatsApp chat noise with no audit trails for contractor tasks.
-  - **Vaani Fix**: Unified dashboard, spoken rule creation, automated SLA escalations.
-- **3. Field Resolvers**:
-  - **Profile**: Road repair crews, electricians, plumbers, sanitation health teams.
-  - **Need**: Vague location descriptions, duplicate dispatches, paperwork overhead.
-  - **Vaani Fix**: Structured task queue, original audio notes, 1-tap After photo upload.
-- **4. Municipal Nodal Officers**:
-  - **Profile**: Executive engineers, municipal health heads, ward commissioners.
-  - **Need**: Delayed visibility into overdue hazards and unmonitored contractor delays.
-  - **Vaani Fix**: Automated multi-tier escalation triggers, SLA heatmaps, capital budgeting data.
+- **Left Column: Punchy User Bullets**:
+  - **Frontline Citizens & Resolver Crews**:
+    - **Frontline Citizens**: Speak a 10s audio note; bypass all text forms; track live status on map.
+    - **Field Resolvers**: Structured task desk; listen to citizen audio notes; 1-tap After photo upload.
+  - **Community Admins & Nodal Leaders**:
+    - **Community Admins**: Unified dashboard; spoken routing rule creation; automated SLA breach escalations.
+    - **Nodal Officers**: Real-time infrastructure heatmaps; automated supervisory triggers; data-driven budgets.
+- **Right Column: Live Screenshot**:
+  - **URL**: `http://localhost:3000/#resolver`
+  - **Screenshot**: [multi_user_roles.jpg](Pitch-DECK/screenshots/multi_user_roles.jpg)
+  - **Caption**: *Multi-User Alignment: Task Desk, SLA Ownership & Citizen Phone Contact*
 
 ---
 
 ### Slide 4: What Vaani Depends On: Technical, Geospatial & Operational Layers
-- **Speech & Audio Layer**:
-  - **W3C Web Speech API**: Native client-side speech recognition with zero cloud billing.
-  - **MediaRecorder API**: Captures compressed WebM audio chunks for verifiable archival proof.
-  - **Local Heuristics**: 150+ civic keywords dictionary for sub-10ms offline fallback.
-  - **Gemini 1.5 Flash**: High-precision cloud multimodal model for deep normalization when key is set.
-- **Geospatial & Mapping**:
-  - **OpenStreetMap**: Watermark-free, zero-key vector base tiles styled for clarity.
-  - **Leaflet Engine**: Lightweight client-side GIS managing pins, filters, and geofence circles.
-  - **Haversine Formula**: Real-time spherical distance calculation auto-merging duplicates within 80m.
-  - **Soft Geolocation**: Non-blocking GPS positioning with manual pin drag override.
-- **Data Storage & Schemas**:
-  - **SQLite (Edge)**: Zero-config embedded relational database for instant evaluation.
-  - **PostgreSQL (Cloud)**: ACID cloud database with spatial indexing and connection pools.
-  - **SQLAlchemy 2.0**: Typed ORM with cascade deletions, indexing, and migration schema.
-  - **Pydantic v2**: Strict runtime validation enforcing typed API schemas and models.
-- **Network & Operational Resilience**:
-  - **IndexedDB Storage**: Browser storage caches audio, photos, and GPS during blackouts.
-  - **Idempotent Sync**: Background worker auto-flushes queued tickets once cellular signal returns.
-  - **Zero Packet Loss**: Guarantees no dropped complaints in basements or remote wards.
-  - **Contractor Cells**: Structured routing rules enforce departmental resolution timers.
+- **Left Column: Punchy Architecture Bullets**:
+  - **Speech & Open Geospatial Foundations**:
+    - **Web Speech & MediaRecorder**: Zero-latency client-side voice recognition + compressed WebM audio archival.
+    - **Local Heuristics Engine**: 150+ civic keywords regex dictionary for sub-10ms offline fallback.
+    - **OpenStreetMap & Leaflet**: Watermark-free GIS tiles with real-time Haversine `<80m` deduplication.
+  - **Data Storage & Offline Resilience**:
+    - **Dual-Database Engine**: SQLite for instant edge evaluation + PostgreSQL for municipal scale.
+    - **IndexedDB Offline Cache**: Browser storage queues audio and GPS coordinates during network blackouts.
+    - **Idempotent Background Sync**: Automatically flushes queue once cellular signal returns with zero data loss.
+- **Right Column: Live Screenshot**:
+  - **URL**: `http://localhost:3000/#map`
+  - **Screenshot**: [system_architecture_gis.jpg](Pitch-DECK/screenshots/system_architecture_gis.jpg)
+  - **Caption**: *Open GIS Architecture: Ward 14 Boundary Geofencing & Spatial Telemetry*
 
 ---
 
 ### Slide 5: Page 1 — Citizen Voice Portal
 - **Localhost URL**: `http://localhost:3000/#portal`
-- **Screenshot**: `Pitch-DECK/screenshots/portal_view.jpg`
-![Citizen Voice Portal](Pitch-DECK/screenshots/portal_view.jpg)
+- **Screenshot**: [portal_view.jpg](Pitch-DECK/screenshots/portal_view.jpg)
 - **Key Capabilities**:
   - **Active Mic Ingestion**: Hold or tap to record spoken civic grievances via browser MediaRecorder.
   - **Sub-300ms Extraction**: Automatically classifies Category (Roads, Water, Electrical, Waste, etc.).
@@ -111,8 +101,7 @@
 
 ### Slide 6: Page 2 — Interactive Civic GIS Map
 - **Localhost URL**: `http://localhost:3000/#map`
-- **Screenshot**: `Pitch-DECK/screenshots/live_map_view.jpg`
-![Interactive Civic GIS Map](Pitch-DECK/screenshots/live_map_view.jpg)
+- **Screenshot**: [live_map_view.jpg](Pitch-DECK/screenshots/live_map_view.jpg)
 - **Key Capabilities**:
   - **Full-Viewport Leaflet Canvas**: High-performance vector tiles with responsive pan/zoom.
   - **Categorized Pins**: Distinct color-coded pins for Roads, Water, Electrical, Waste, Footpath, Stray Animals.
@@ -125,8 +114,7 @@
 
 ### Slide 7: Page 3 — Conversational Answerable Pin Drawer
 - **Localhost URL**: `http://localhost:3000/#map?issue=1`
-- **Screenshot**: `Pitch-DECK/screenshots/answerable_pin_view.jpg`
-![Conversational Answerable Pin Drawer](Pitch-DECK/screenshots/answerable_pin_view.jpg)
+- **Screenshot**: [answerable_pin_view.jpg](Pitch-DECK/screenshots/answerable_pin_view.jpg)
 - **Key Capabilities**:
   - **Talking Map Pins**: Citizens tap any pin and ask spoken questions: *"When will this be fixed?"*.
   - **Telemetry Synthesis**: Evaluates elapsed SLA hours, remaining turnaround time, and technician logs.
@@ -139,8 +127,7 @@
 
 ### Slide 8: Page 4 — Resolver SLA Task Desk & Kanban Board
 - **Localhost URL**: `http://localhost:3000/#resolver`
-- **Screenshot**: `Pitch-DECK/screenshots/resolver_kanban_view.jpg`
-![Resolver SLA Kanban Board](Pitch-DECK/screenshots/resolver_kanban_view.jpg)
+- **Screenshot**: [resolver_kanban_view.jpg](Pitch-DECK/screenshots/resolver_kanban_view.jpg)
 - **Key Capabilities**:
   - **4-Column SLA Workflow**: Reported ➔ In Progress ➔ Escalated (SLA Breached) ➔ Resolved.
   - **Live Countdown Clocks**: Real-time ticking hours remaining or red overdue SLA breach badges.
@@ -153,8 +140,7 @@
 
 ### Slide 9: Page 5 — Mobile Offline Simulator & StreetMapper
 - **Localhost URL**: `http://localhost:3000/#simulator`
-- **Screenshot**: `Pitch-DECK/screenshots/mobile_simulator_view.jpg`
-![Mobile Offline Simulator](Pitch-DECK/screenshots/mobile_simulator_view.jpg)
+- **Screenshot**: [mobile_simulator_view.jpg](Pitch-DECK/screenshots/mobile_simulator_view.jpg)
 - **Key Capabilities**:
   - **Smartphone Field Shell**: Interactive preview simulating field usage on mobile devices.
   - **Draggable StreetMapper Pin**: Drag marker across map to update GPS latitude and longitude in real-time.
@@ -167,8 +153,7 @@
 
 ### Slide 10: Page 6 — Voice-Configured Admin Studio
 - **Localhost URL**: `http://localhost:3000/#admin`
-- **Screenshot**: `Pitch-DECK/screenshots/admin_studio_view.jpg`
-![Voice Admin Studio](Pitch-DECK/screenshots/admin_studio_view.jpg)
+- **Screenshot**: [admin_studio_view.jpg](Pitch-DECK/screenshots/admin_studio_view.jpg)
 - **Key Capabilities**:
   - **Spoken Command Console**: Speak: *"Route Water tickets to Engineer Ramesh with 4 hours SLA"*.
   - **Auto-Rule Generation**: Natural language compiler creates live database routing rules in real-time.
