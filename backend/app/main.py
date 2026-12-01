@@ -36,10 +36,12 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", tags=["Status"])
 def health_check():
+    has_llm_key = bool(settings.GEMINI_API_KEY and settings.GEMINI_API_KEY.strip())
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
-        "database": "PostgreSQL" if "postgresql" in settings.DATABASE_URL else "SQLite (Zero-Config)"
+        "database": "PostgreSQL" if "postgresql" in settings.DATABASE_URL else "SQLite (Zero-Config)",
+        "llm_key_set": has_llm_key,
     }
 
 # Frontend Serving (Single-service container support)

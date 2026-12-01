@@ -27,6 +27,16 @@ from app.core.config import settings
 
 router = APIRouter()
 
+# ----------------- SYSTEM STATUS -----------------
+
+@router.get("/status")
+def get_system_status():
+    has_llm_key = bool(settings.GEMINI_API_KEY and settings.GEMINI_API_KEY.strip())
+    return {
+        "llm_key_set": has_llm_key,
+        "ai_status": "Google Gemini AI Engine" if has_llm_key else "Key not set",
+    }
+
 # ----------------- ADMIN AUTHENTICATION -----------------
 
 @router.post("/admin/login", response_model=AdminLoginResponse)

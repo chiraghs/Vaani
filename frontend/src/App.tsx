@@ -103,7 +103,8 @@ export const App: React.FC = () => {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [transcription, setTranscription] = useState<VoiceTranscription | null>(null);
   const [highNoiseWarning, setHighNoiseWarning] = useState(false);
-  const [aiEngineStatus, setAiEngineStatus] = useState('Zero-Key Local NLP');
+  const [llmKeySet, setLlmKeySet] = useState<boolean>(false);
+  const [aiEngineStatus, setAiEngineStatus] = useState('Key not set');
 
   // Form Fields
   const [issueDescription, setIssueDescription] = useState('');
@@ -145,6 +146,7 @@ export const App: React.FC = () => {
 
   // Initial Load & GPS fetch
   useEffect(() => {
+    fetchSystemStatus();
     fetchCommunities();
     fetchGrievances();
 
@@ -204,6 +206,18 @@ export const App: React.FC = () => {
       },
       { timeout: 8000 }
     );
+  };
+
+  const fetchSystemStatus = async () => {
+    try {
+      const res = await api.get<{ llm_key_set: boolean; ai_status: string }>('/status');
+      const hasKey = Boolean(res.data.llm_key_set);
+      setLlmKeySet(hasKey);
+      setAiEngineStatus(res.data.ai_status || (hasKey ? 'Google Gemini AI Engine' : 'Key not set'));
+    } catch (e) {
+      setLlmKeySet(false);
+      setAiEngineStatus('Key not set');
+    }
   };
 
   const fetchCommunities = async () => {
@@ -533,11 +547,20 @@ export const App: React.FC = () => {
               V
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-slate-900 tracking-tight text-lg">Vaani</span>
                 <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                   Community Civic Grievance
                 </span>
+                {!llmKeySet && (
+                  <span
+                    title="Set GEMINI_API_KEY on the backend to enable LLM-powered AI analysis"
+                    className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-300 inline-flex items-center gap-1"
+                  >
+                    <AlertTriangle size={12} className="text-red-600 shrink-0" />
+                    <span>For AI based LLM, need API Key Set (key not set)</span>
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 flex items-center gap-1">
                 <span>{selectedCommunity?.name || 'All Communities'}</span>
@@ -867,6 +890,15 @@ export const App: React.FC = () => {
                           <span>{transcription.landmarks}</span>
                         </span>
                       )}
+                      <span
+                        className={`px-2 py-0.5 rounded-md font-semibold ${
+                          llmKeySet
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        AI LLM: {llmKeySet ? aiEngineStatus : 'key not set'}
+                      </span>
                     </div>
                   )}
                 </div>

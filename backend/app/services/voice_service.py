@@ -56,11 +56,11 @@ def classify_and_extract_heuristics(text: str) -> Dict[str, Any]:
 
 
 def process_voice_content(transcript: str) -> Dict[str, Any]:
-    """Processes speech input with Gemini API if key is set, else seamlessly uses local heuristics."""
-    if not settings.GEMINI_API_KEY:
+    """Processes speech input with Gemini API if key is set, else uses local heuristics and reports key not set."""
+    if not settings.GEMINI_API_KEY or not settings.GEMINI_API_KEY.strip():
         # Zero-secret key mode: instant local heuristic
         extracted = classify_and_extract_heuristics(transcript)
-        extracted["ai_status"] = "AI Voice Engine"
+        extracted["ai_status"] = "Key not set"
         return extracted
 
     try:
@@ -88,5 +88,5 @@ def process_voice_content(transcript: str) -> Dict[str, Any]:
     except Exception as e:
         print(f"[AI Fallback] Gemini API unavailable: {e}. Using local heuristics.")
         extracted = classify_and_extract_heuristics(transcript)
-        extracted["ai_status"] = "AI Voice Engine"
+        extracted["ai_status"] = "Key not set"
         return extracted
