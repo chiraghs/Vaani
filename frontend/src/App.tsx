@@ -265,8 +265,10 @@ export const App: React.FC = () => {
       setRecordTimer(0);
       setHighNoiseWarning(false);
 
-      // Spoken greeting prompt
-      playSpokenAudio("Welcome to Vaani. Please speak and describe your civic grievance.");
+      // Ensure microphone recording starts silently without spoken greeting
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
 
       timerIntervalRef.current = setInterval(() => {
         setRecordTimer((prev) => {

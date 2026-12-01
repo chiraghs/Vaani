@@ -106,7 +106,9 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
       mr.start();
       setIsMobRecording(true);
       setMobRecordTimer(0);
-      playSimAudio("Mobile voice recorder active. Please state your grievance.");
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
 
       timerRef.current = setInterval(() => {
         setMobRecordTimer((prev) => {
