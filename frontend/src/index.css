@@ -31,3 +31,15 @@ body {
 .civic-map-canvas .leaflet-tile {
   filter: contrast(103%) saturate(85%) brightness(99%);
 }
+
+/* Native top-layer modal dialog scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}

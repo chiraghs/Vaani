@@ -11,6 +11,7 @@ import api from './services/api';
 import { Community, Grievance, VoiceTranscription } from './types';
 import SimulatorTab from './components/SimulatorTab';
 import AdminDashboard from './components/AdminDashboard';
+import ImagePickerControl from './components/ImagePickerControl';
 
 // Fix Leaflet marker icons
 const CARTO_KEY = (import.meta as any).env?.VITE_CARTO_KEY || '';
@@ -917,36 +918,21 @@ export const App: React.FC = () => {
                   </div>
                   <div>
                     <label className="text-[11px] font-medium text-slate-700 block mb-1">Photo (optional)</label>
-                    <label className="w-full flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-                      <Camera size={14} className="text-slate-500" />
-                      <span className="truncate">{imageFile ? imageFile.name : 'Attach Image'}</span>
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        className="hidden" 
-                        onChange={(e) => {
-                          if (e.target.files?.[0]) {
-                            setImageFile(e.target.files[0]);
-                            setImagePreview(URL.createObjectURL(e.target.files[0]));
-                          }
-                        }}
-                      />
-                    </label>
+                    <ImagePickerControl
+                      file={imageFile}
+                      previewUrl={imagePreview}
+                      label="Attach Image"
+                      onSelect={(file, previewUrl) => {
+                        setImageFile(file);
+                        setImagePreview(previewUrl);
+                      }}
+                      onClear={() => {
+                        setImageFile(null);
+                        setImagePreview(null);
+                      }}
+                    />
                   </div>
                 </div>
-
-                {imagePreview && (
-                  <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200">
-                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                    <button 
-                      type="button" 
-                      onClick={() => { setImageFile(null); setImagePreview(null); }}
-                      className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                )}
 
                 {/* Submission status feedback message */}
                 {submitSuccess && (

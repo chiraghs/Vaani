@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Wifi, WifiOff, Mic, MicOff, Send, Camera, RefreshCw, AlertCircle, 
-  CheckCircle2, Volume2, MapPin, LocateFixed, X, Sparkles, Smartphone
+  Wifi, WifiOff, Mic, MicOff, Send, RefreshCw, AlertCircle, 
+  CheckCircle2, Volume2, MapPin, LocateFixed, Sparkles, Smartphone
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, CircleMarker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import api from '../services/api';
 import { Community, Grievance, VoiceTranscription } from '../types';
+import ImagePickerControl from './ImagePickerControl';
 
 interface MapControllerProps {
   center: [number, number];
@@ -477,35 +478,21 @@ export const SimulatorTab: React.FC<SimulatorProps> = ({
                     placeholder="Phone number"
                     className="w-full text-xs p-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
-                  <label className="w-full flex items-center justify-center gap-1.5 p-2 bg-white border border-slate-200 rounded-xl text-[11px] text-slate-600 cursor-pointer truncate">
-                    <Camera size={13} className="text-slate-400" />
-                    <span className="truncate">{mobImage ? mobImage.name : 'Photo'}</span>
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files?.[0]) {
-                          setMobImage(e.target.files[0]);
-                          setMobImagePreview(URL.createObjectURL(e.target.files[0]));
-                        }
-                      }}
-                    />
-                  </label>
+                  <ImagePickerControl
+                    compact
+                    file={mobImage}
+                    previewUrl={mobImagePreview}
+                    label="Photo"
+                    onSelect={(file, previewUrl) => {
+                      setMobImage(file);
+                      setMobImagePreview(previewUrl);
+                    }}
+                    onClear={() => {
+                      setMobImage(null);
+                      setMobImagePreview(null);
+                    }}
+                  />
                 </div>
-
-                {mobImagePreview && (
-                  <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200">
-                    <img src={mobImagePreview} alt="Preview" className="w-full h-full object-cover" />
-                    <button 
-                      type="button" 
-                      onClick={() => { setMobImage(null); setMobImagePreview(null); }}
-                      className="absolute top-0.5 right-0.5 bg-black/60 text-white rounded-full p-0.5"
-                    >
-                      <X size={10} />
-                    </button>
-                  </div>
-                )}
 
                 <button
                   type="submit"
